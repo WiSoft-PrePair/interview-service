@@ -13,20 +13,23 @@ import java.util.UUID;
 
 public interface QuestionPoolRepository extends JpaRepository<QuestionPool, UUID> {
 
-    // 같은 직무에서 최소 유사도를 충족하는 질문을 가까운 순서로 제한 조회한다.
+    // 비슷한 질문 조회 | 같은 직무·분류, 유사도 기준 이상, 가까운 순
     @Query("""
             SELECT pool
             FROM QuestionPool pool
             WHERE pool.job = :job
+                AND pool.questionTag = :tag
                 AND cosine_distance(pool.embedding, :embedding) <= 1.0 - :minSimilarity
             ORDER BY cosine_distance(pool.embedding, :embedding) ASC
             LIMIT :candidateLimit
             """)
     List<QuestionPool> findSimilar(@Param("job") Job job,
+                                   @Param("tag") QuestionTag tag,
                                    @Param("embedding") float[] embedding,
                                    @Param("minSimilarity") double minSimilarity,
                                    @Param("candidateLimit") int candidateLimit);
 
+    // 질문 받기 | 회원이 안 받은 풀 질문 하나, 무작위
     @Query("""
             SELECT pool
             FROM QuestionPool pool

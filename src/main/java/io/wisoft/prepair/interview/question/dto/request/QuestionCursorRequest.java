@@ -10,7 +10,7 @@ import java.time.Instant;
 
 public record QuestionCursorRequest(
         @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME)
-        Instant cursor, // 이전 페이지 마지막 질문의 생성 시각
+        Instant cursor,
 
         @Min(value = 1, message = "페이지 크기는 1 이상이어야 합니다.")
         @Max(value = 20, message = "페이지 크기는 20 이하여야 합니다.")

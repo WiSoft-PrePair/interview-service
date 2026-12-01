@@ -6,25 +6,16 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 import java.util.List;
-import java.util.Optional;
 import java.util.UUID;
 
 public interface AnswerRepository extends JpaRepository<Answer, UUID> {
 
+    // 답변 기록 | 질문의 답변 전체, 오래된 순
     @Query("""
             SELECT a
             FROM Answer a
             WHERE a.question.id = :questionId
-            ORDER BY a.createdAt DESC
+            ORDER BY a.createdAt ASC
             """)
     List<Answer> findHistory(@Param("questionId") UUID questionId);
-
-    @Query("""
-            SELECT a
-            FROM Answer a
-            WHERE a.id = :answerId
-                AND a.question.memberId = :memberId
-            """)
-    Optional<Answer> findOwned(@Param("answerId") UUID answerId,
-                               @Param("memberId") UUID memberId);
 }

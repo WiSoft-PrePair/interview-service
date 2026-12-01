@@ -22,7 +22,7 @@ public class QuestionWriter {
 
     private final QuestionRepository questionRepository;
 
-    // 동시 요청이 같은 순번이나 같은 풀 질문으로 겹치면 유니크 제약에 걸림 → 충돌로 응답
+    // 충돌 처리 | 동시 요청이 같은 순번·풀 질문이면 유니크 제약에 걸려 409
     public Question save(UUID memberId, QuestionPool pool, LocalDate assignedDate, int dailySeq) {
         try {
             return questionRepository.saveAndFlush(
@@ -33,9 +33,9 @@ public class QuestionWriter {
         }
     }
 
-    public void answered(UUID questionId, Integer score) {
-        questionRepository.answered(
-                questionId, QuestionStatus.ANSWERED, score, Instant.now()
+    public void markAnswered(UUID questionId) {
+        questionRepository.markAnswered(
+                questionId, QuestionStatus.ANSWERED, Instant.now()
         );
     }
 }

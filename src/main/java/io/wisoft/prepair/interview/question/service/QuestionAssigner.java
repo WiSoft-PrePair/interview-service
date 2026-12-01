@@ -20,35 +20,42 @@ import java.util.UUID;
 @RequiredArgsConstructor
 public class QuestionAssigner {
 
+    // 하루 한도 | Question의 CHECK(daily_seq 1~3)와 같이 바꿀 것
+    public static final int DAILY_LIMIT = 3;
+
     private final MemberServiceClient memberClient;
     private final QuestionReader questionReader;
     private final QuestionWriter questionWriter;
     private final QuestionPoolReader poolReader;
 
-    // 질문 받기 | 한도 확인(01) → 직무 조회(02) → 풀에서 고르기(03) → 순번과 함께 저장
     public QuestionDetail assign(UUID memberId, QuestionTag tag) {
         LocalDate today = LocalDate.now(ZoneId.of("Asia/Seoul"));
-        int used = checkLimit(memberId, today);
+
+        // 01. 한도 확인 | 오늘 받은 개수를 돌려줌
+        int todayCount = checkLimit(memberId, today);
+
+        // 02. 직무 조회 | member 서비스에서 회원 직무 코드
         Job job = getJob(memberId);
 
+        // 03. 풀에서 고르기 | 직무·분류에서 아직 안 받은 질문 하나
         QuestionPool pool = pick(job, tag, memberId);
-        Question question = questionWriter.save(memberId, pool, today, used + 1);
+
+        // 04. 저장 | 오늘 순번과 함께
+        Question question = questionWriter.save(memberId, pool, today, todayCount + 1);
 
         return QuestionDetail.from(question);
     }
 
-    // 01. 한도 확인 | 오늘 받은 개수를 돌려줌
     private int checkLimit(UUID memberId, LocalDate today) {
-        int used = questionReader.countToday(memberId, today);
+        int todayCount = questionReader.countToday(memberId, today);
 
-        if (used >= Question.DAILY_LIMIT) {
+        if (todayCount >= DAILY_LIMIT) {
             throw new BusinessException(ErrorCode.DAILY_LIMIT_EXCEEDED);
         }
 
-        return used;
+        return todayCount;
     }
 
-    // 02. 직무 조회 | member 서비스에서 회원 직무 코드
     private Job getJob(UUID memberId) {
         MemberProfile member = memberClient.getMember(memberId);
 
@@ -59,7 +66,6 @@ public class QuestionAssigner {
         return Job.valueOf(member.job());
     }
 
-    // 03. 풀에서 고르기 | 직무 + 카테고리에서 아직 안 받은 질문 하나
     private QuestionPool pick(Job job, QuestionTag tag, UUID memberId) {
         return poolReader.pickUnassigned(job, tag, memberId)
                 .orElseThrow(() -> new BusinessException(ErrorCode.QUESTION_POOL_EXHAUSTED));

@@ -1,9 +1,8 @@
 package io.wisoft.prepair.interview.question.entity.enums;
 
 public enum QuestionTag {
-    JOB,
+    CONCEPT,
+    PROBLEM_SOLVING,
     COLLABORATION,
-    EXPERIENCE,
-    CULTURE_FIT,
     AI
 }

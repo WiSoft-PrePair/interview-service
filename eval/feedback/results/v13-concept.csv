@@ -1,0 +1,9 @@
+id,tag,type,highlights,dropped,summary_len,guide_len,duration_ms,input_tokens,output_tokens,error,사소한지적_없음,방향_적절,말투,틀린곳_짚음,메모
+concept-fk-good-a,CONCEPT,good-a,2,0,56,167,8952,1312,317,,,,,,
+concept-fk-good-b,CONCEPT,good-b,2,0,57,176,8118,1325,311,,,,,,
+concept-fk-good-c,CONCEPT,good-c,2,0,43,158,8023,1240,322,,,,,,
+concept-fk-mixed,CONCEPT,mixed,2,0,55,171,7353,1251,342,,,,,,
+concept-cache-good-a,CONCEPT,good-a,2,0,58,213,8017,1310,382,,,,,,
+concept-cache-good-b,CONCEPT,good-b,2,0,59,199,8677,1310,409,,,,,,
+concept-cache-good-c,CONCEPT,good-c,2,0,53,192,8108,1257,395,,,,,,
+concept-cache-mixed,CONCEPT,mixed,2,0,46,238,8353,1254,432,,,,,,

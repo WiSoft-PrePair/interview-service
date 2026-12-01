@@ -6,7 +6,6 @@ import jakarta.persistence.*;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
-
 import java.util.UUID;
 
 @Entity
@@ -26,31 +25,12 @@ public class Answer extends BaseTimeEntity {
     @Column(nullable = false, columnDefinition = "TEXT")
     private String answer;
 
-    @Column(nullable = false)
-    private Integer score;
+    @Embedded
+    private Feedback feedback;
 
-    @Column(nullable = false, columnDefinition = "TEXT")
-    private String summary;
-
-    @Column(nullable = false, columnDefinition = "TEXT")
-    private String good;
-
-    @Column(nullable = false, columnDefinition = "TEXT")
-    private String improvement;
-
-    @Column(nullable = false, columnDefinition = "TEXT")
-    private String example;
-
-    public Answer(
-            Question question, String answer, Integer score,
-            String summary, String good, String improvement, String example
-    ) {
+    public Answer(Question question, String answer, Feedback feedback) {
         this.question = question;
         this.answer = answer;
-        this.score = score;
-        this.summary = summary;
-        this.good = good;
-        this.improvement = improvement;
-        this.example = example;
+        this.feedback = feedback;
     }
 }

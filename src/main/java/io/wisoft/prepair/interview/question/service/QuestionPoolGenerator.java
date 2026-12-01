@@ -30,11 +30,14 @@ public class QuestionPoolGenerator {
     private final QuestionPoolReader poolReader;
     private final QuestionPoolWriter poolWriter;
 
-    // 백그라운드 생성 | job이 없으면 전체 직무, 직무마다 분류별로 countPerTag개씩. 실패한 조합은 로그만 남기고 다음으로
     @Async("questionPoolExecutor")
     public void execute(Job job, int countPerTag) {
         long startedAt = System.nanoTime();
-        List<Job> jobs = job == null ? List.of(Job.values()) : List.of(job);
+
+        // 직무 선택 | job이 없으면 전체 직무
+        List<Job> jobs = job == null
+                ? List.of(Job.values())
+                : List.of(job);
 
         for (Job target : jobs) {
             for (QuestionTag tag : QuestionTag.values()) {
@@ -50,23 +53,23 @@ public class QuestionPoolGenerator {
         log.info("질문 풀 생성 완료: jobs={}, countPerTag={}, durationMs={}", jobs.size(), countPerTag, durationMs);
     }
 
-    // 직무·분류 하나 생성 | 질문 생성 → 각 질문 임베딩(01) → 유사한 기존 질문 조회(02) → LLM 중복 판정(03) → 중복 제외 후 저장
     private void generate(Job job, QuestionTag tag, int count) {
-        List<GeneratedQuestion> questions = questionClient.generate(
-                job.getTitle(),
-                tag,
-                count
-        );
+        // 01. 질문 생성 | 직무·분류에 맞는 새 질문 count개
+        List<GeneratedQuestion> questions = questionClient.generate(job.getTitle(), tag, count);
 
+        // 02. 임베딩 | 새 질문을 한 번에 벡터로
         List<float[]> embeddings = embedQuestions(questions);
 
-        List<ComparisonQuestion> comparisons = getComparisons(job, questions, embeddings);
+        // 03. 비슷한 질문 조회 | 같은 직무·분류의 기존 질문과 비교할 후보
+        List<ComparisonQuestion> comparisons = getComparisons(job, tag, questions, embeddings);
+
+        // 04. 중복 판정 | LLM이 기존 질문과 겹치는 새 질문을 고름
         Set<Integer> duplicateIndexes = compareQuestions(comparisons);
 
-        poolWriter.save(job, tag, questions, embeddings, duplicateIndexes);
+        // 05. 저장 | 중복을 뺀 나머지만
+        poolWriter.saveUnique(job, tag, questions, embeddings, duplicateIndexes);
     }
 
-    // 01. 임베딩 생성 | 새 질문들을 한 번에 벡터로 변환
     private List<float[]> embedQuestions(List<GeneratedQuestion> questions) {
         List<String> texts = questions.stream()
                 .map(GeneratedQuestion::question)
@@ -75,38 +78,29 @@ public class QuestionPoolGenerator {
         return embeddingClient.embed(texts);
     }
 
-    // 02. 비교 대상 구성 | 같은 직무에서 유사도 0.4 이상인 기존 질문을 최대 5개 조회
-    private List<ComparisonQuestion> getComparisons(Job job, List<GeneratedQuestion> questions, List<float[]> embeddings) {
+    private List<ComparisonQuestion> getComparisons(Job job, QuestionTag tag, List<GeneratedQuestion> questions, List<float[]> embeddings) {
         List<ComparisonQuestion> comparisons = new ArrayList<>();
 
         for (int i = 0; i < questions.size(); i++) {
-            List<QuestionPool> similarQuestions = poolReader
-                    .findSimilar(
-                            job,
-                            embeddings.get(i),
-                            CANDIDATE_MIN_SIMILARITY,
-                            CANDIDATE_LIMIT
-                    );
+            List<QuestionPool> similarQuestions = poolReader.findSimilar(
+                    job,
+                    tag,
+                    embeddings.get(i),
+                    CANDIDATE_MIN_SIMILARITY,
+                    CANDIDATE_LIMIT
+            );
 
-            if (similarQuestions.isEmpty()) {
-                continue;
-            }
+            if (similarQuestions.isEmpty()) continue;
 
             List<String> similarTexts = similarQuestions.stream()
                     .map(QuestionPool::getQuestion)
                     .toList();
 
-            comparisons.add(new ComparisonQuestion(
-                    i,
-                    questions.get(i).question(),
-                    similarTexts
-            ));
+            comparisons.add(new ComparisonQuestion(i, questions.get(i).question(), similarTexts));
         }
-
         return comparisons;
     }
 
-    // 03. 중복 판정 | LLM으로 기존 질문과 중복되는 새 질문의 인덱스 반환
     private Set<Integer> compareQuestions(List<ComparisonQuestion> comparisons) {
         if (comparisons.isEmpty()) {
             return Set.of();

@@ -82,6 +82,23 @@ tasks.named('test') {
     useJUnitPlatform()
 }
 
+// 피드백 프롬프트 평가 | ./gradlew evalFeedback -PevalVersion=v1
+tasks.register('evalFeedback', Test) {
+    testClassesDirs = sourceSets.test.output.classesDirs
+    classpath = sourceSets.test.runtimeClasspath
+    useJUnitPlatform { includeTags 'eval' }
+    def evalVersion = findProperty('evalVersion')
+    doFirst {
+        if (!evalVersion) throw new GradleException('버전을 정해 주세요: ./gradlew evalFeedback -PevalVersion=v1')
+    }
+    systemProperty 'eval.version', evalVersion ?: ''
+    systemProperty 'eval.only', findProperty('evalOnly') ?: ''
+    file('.env').readLines()
+            .findAll { it ==~ /^[A-Z_]+=.*/ }
+            .each { def (k, v) = it.split('=', 2); environment k, v }
+    outputs.upToDateWhen { false }
+}
+
 tasks.named('jar') {
     enabled = false
 }

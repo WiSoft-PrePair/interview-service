@@ -38,11 +38,4 @@ public class QuestionReader {
         return questionRepository.findOwned(questionId, memberId)
                 .orElseThrow(() -> new BusinessException(ErrorCode.QUESTION_NOT_FOUND));
     }
-
-//    public QuestionResponse getQuestion(UUID questionId, UUID memberId) {
-//        InterviewQuestion question = questionRepository.findByIdAndMemberId(questionId, memberId)
-//                .orElseThrow(() -> new BusinessException(ErrorCode.QUESTION_NOT_FOUND));
-//
-//        return QuestionResponse.from(question);
-//    }
 }

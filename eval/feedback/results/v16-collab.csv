@@ -1,0 +1,9 @@
+id,tag,type,highlights,dropped,summary_len,guide_len,duration_ms,input_tokens,output_tokens,error,사소한지적_없음,방향_적절,말투,틀린곳_짚음,메모
+collab-latency-good-a,COLLABORATION,good-a,2,0,50,287,12456,1374,442,,,,,,
+collab-latency-good-b,COLLABORATION,good-b,2,0,74,227,10159,1355,413,,,,,,
+collab-latency-good-c,COLLABORATION,good-c,2,0,66,188,10286,1284,385,,,,,,
+collab-latency-mixed,COLLABORATION,mixed,2,0,72,303,12400,1283,472,,,,,,
+collab-module-good-a,COLLABORATION,good-a,3,0,47,222,10731,1338,487,,,,,,
+collab-module-good-b,COLLABORATION,good-b,2,0,61,310,11740,1348,502,,,,,,
+collab-module-good-c,COLLABORATION,good-c,3,0,44,218,10153,1286,418,,,,,,
+collab-module-mixed,COLLABORATION,mixed,2,0,69,242,11139,1296,416,,,,,,

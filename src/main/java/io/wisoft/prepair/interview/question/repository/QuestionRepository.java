@@ -19,6 +19,7 @@ import java.util.UUID;
 
 public interface QuestionRepository extends JpaRepository<Question, UUID> {
 
+    // 오늘 받은 수 | 회원이 오늘 받은 질문 개수
     @Query("""
             SELECT COUNT(q)
             FROM Question q
@@ -28,6 +29,7 @@ public interface QuestionRepository extends JpaRepository<Question, UUID> {
     int countToday(@Param("memberId") UUID memberId,
                    @Param("today") LocalDate today);
 
+    // 질문 목록 | 분류·검색어 선택, 커서 이전, 최신순
     @Query("""
             SELECT q
             FROM Question q
@@ -43,6 +45,7 @@ public interface QuestionRepository extends JpaRepository<Question, UUID> {
                                 @Param("cursor") Instant cursor,
                                 Pageable pageable);
 
+    // 분류별 개수 | 회원의 질문을 분류마다 집계
     @Query("""
             SELECT new io.wisoft.prepair.interview.question.dto.TagCount(q.questionTag, COUNT(q))
             FROM Question q
@@ -51,6 +54,7 @@ public interface QuestionRepository extends JpaRepository<Question, UUID> {
             """)
     List<TagCount> countByTag(@Param("memberId") UUID memberId);
 
+    // 본인 질문 조회 | 질문 id와 회원 id가 모두 맞을 때만
     @Query("""
             SELECT q
             FROM Question q
@@ -60,19 +64,15 @@ public interface QuestionRepository extends JpaRepository<Question, UUID> {
     Optional<Question> findOwned(@Param("questionId") UUID questionId,
                                  @Param("memberId") UUID memberId);
 
+    // 답변 완료 처리 | 상태를 ANSWERED로
     @Modifying
     @Query("""
             UPDATE Question q
             SET q.status = :answered,
-                q.bestScore = CASE
-                    WHEN q.bestScore IS NULL OR q.bestScore < :score THEN :score
-                    ELSE q.bestScore
-                END,
                 q.updatedAt = :now
             WHERE q.id = :questionId
             """)
-    void answered(@Param("questionId") UUID questionId,
-                  @Param("answered") QuestionStatus answered,
-                  @Param("score") Integer score,
-                  @Param("now") Instant now);
+    void markAnswered(@Param("questionId") UUID questionId,
+                      @Param("answered") QuestionStatus answered,
+                      @Param("now") Instant now);
 }

@@ -30,7 +30,7 @@ spring:
         model: text-embedding-3-small
         dimensions: 1536
         timeout: 30s
-        max-retries: 1 # 재시도는 SDK 클라이언트 단위로만 적용됨
+        max-retries: 1
       chat:
         model: gpt-6.2-sol
         timeout: 60s
@@ -51,7 +51,7 @@ external:
 
 ### 관리자 API (/api/interviews/admin/**) ###
 admin:
-  api-key: ${X_ADMIN_KEY} # 요청 헤더 X-Admin-Key와 비교
+  api-key: ${X_ADMIN_KEY}
 
 ### AWS (S3·CloudFront) ###
 cloud:

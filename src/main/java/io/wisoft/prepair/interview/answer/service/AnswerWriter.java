@@ -1,8 +1,8 @@
 package io.wisoft.prepair.interview.answer.service;
 
 import io.wisoft.prepair.interview.answer.entity.Answer;
+import io.wisoft.prepair.interview.answer.entity.Feedback;
 import io.wisoft.prepair.interview.answer.repository.AnswerRepository;
-import io.wisoft.prepair.interview.external.openai.dto.GeneratedFeedback;
 import io.wisoft.prepair.interview.question.entity.Question;
 import io.wisoft.prepair.interview.question.service.QuestionWriter;
 import lombok.RequiredArgsConstructor;
@@ -17,17 +17,11 @@ public class AnswerWriter {
     private final AnswerRepository answerRepository;
     private final QuestionWriter questionWriter;
 
-    public Answer save(Question question, String answer, GeneratedFeedback feedback) {
-        questionWriter.answered(question.getId(), feedback.score());
+    public Answer save(Question question, String answer, Feedback feedback) {
+        questionWriter.markAnswered(question.getId());
 
-        return answerRepository.save(new Answer(
-                question,
-                answer,
-                feedback.score(),
-                feedback.summary(),
-                feedback.good(),
-                feedback.improvement(),
-                feedback.example())
+        return answerRepository.save(
+                new Answer(question, answer, feedback)
         );
     }
 }

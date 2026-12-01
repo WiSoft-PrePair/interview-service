@@ -22,11 +22,10 @@ public class AdminQuestionController {
 
     private final QuestionPoolGenerator poolGenerator;
 
-    // 질문 풀 생성 | job이 없으면 전체 직무, 분류마다 count개씩. 오래 걸려서 접수만 하고 백그라운드에서 실행
     @PostMapping("/question-pool")
     public ResponseEntity<ApiResponse<Void>> generate(
             @RequestParam(required = false) Job job,
-            @RequestParam @Min(1) @Max(10) int count
+            @RequestParam @Min(1) @Max(50) int count
     ) {
         log.info("[admin] 질문 풀 생성 접수: job={}, countPerTag={}", job == null ? "ALL" : job, count);
 

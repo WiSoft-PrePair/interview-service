@@ -18,18 +18,15 @@ public class QuestionPoolWriter {
 
     private final QuestionPoolRepository poolRepository;
 
-    public void save(Job job, QuestionTag tag, List<GeneratedQuestion> questions, List<float[]> embeddings, Set<Integer> duplicateIndexes) {
+    public void saveUnique(Job job, QuestionTag tag, List<GeneratedQuestion> questions, List<float[]> embeddings, Set<Integer> duplicateIndexes) {
         List<QuestionPool> pools = new ArrayList<>();
 
         for (int i = 0; i < questions.size(); i++) {
-            if (duplicateIndexes.contains(i)) continue;
+            if (duplicateIndexes.contains(i)) {
+                continue;
+            }
 
-            pools.add(new QuestionPool(
-                    job,
-                    questions.get(i).question(),
-                    tag,
-                    embeddings.get(i)
-            ));
+            pools.add(new QuestionPool(job, questions.get(i).question(), tag, embeddings.get(i)));
         }
 
         poolRepository.saveAll(pools);

@@ -17,8 +17,8 @@ public class QuestionPoolReader {
 
     private final QuestionPoolRepository poolRepository;
 
-    public List<QuestionPool> findSimilar(Job job, float[] embedding, double minSimilarity, int candidateLimit) {
-        return poolRepository.findSimilar(job, embedding, minSimilarity, candidateLimit);
+    public List<QuestionPool> findSimilar(Job job, QuestionTag tag, float[] embedding, double minSimilarity, int candidateLimit) {
+        return poolRepository.findSimilar(job, tag, embedding, minSimilarity, candidateLimit);
     }
 
     public Optional<QuestionPool> pickUnassigned(Job job, QuestionTag tag, UUID memberId) {

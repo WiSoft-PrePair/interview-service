@@ -4,10 +4,7 @@ spring:
       ddl-auto: create-drop
     open-in-view: false
 
-  mail:
-    username: test@test.com
-    password: test
-
+### 외부 서비스 (멤버·OpenAI) ###
 external:
   member-service:
     url: http://localhost:7200
@@ -16,9 +13,11 @@ external:
   openai:
     api-key: test-openai-key
 
+### 관리자 API (/api/interviews/admin/**) ###
 admin:
   api-key: test-admin-key
 
+### AWS (S3) ###
 cloud:
   aws:
     s3:

@@ -1,10 +1,14 @@
 package io.wisoft.prepair.interview.external.openai.dto;
 
+import com.fasterxml.jackson.annotation.JsonPropertyOrder;
+
+import java.util.List;
+
+@JsonPropertyOrder({"comments", "summary", "guide", "followUps"})
 public record GeneratedFeedback(
-        String good,
-        String improvement,
-        String example,
+        List<Comment> comments,
         String summary,
-        Integer score
+        String guide,
+        List<String> followUps
 ) {
 }

@@ -20,13 +20,11 @@ import java.util.UUID;
                         columnNames = {"member_id", "question_pool_id"}
                 ),
 
-                // 하루 3개 제한 | 같은 날 같은 순번은 한 번만 (동시 요청 방지)
                 @UniqueConstraint(
                         name = "uk_question_member_date_seq",
                         columnNames = {"member_id", "assigned_date", "daily_seq"}
                 )
         },
-        // 순번은 1~3만 (코드 한도 확인이 빠져도 DB가 막음)
         check = @CheckConstraint(
                 name = "ck_question_daily_seq",
                 constraint = "daily_seq BETWEEN 1 AND 3"
@@ -34,9 +32,6 @@ import java.util.UUID;
 )
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 public class Question extends BaseTimeEntity {
-
-    // 하루에 받을 수 있는 질문 수 (카테고리 합산, 한국 시간 자정 기준) | DB 제약 daily_seq 1~3과 같은 규칙
-    public static final int DAILY_LIMIT = 3;
 
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
@@ -60,10 +55,6 @@ public class Question extends BaseTimeEntity {
     @Column(nullable = false)
     private QuestionStatus status = QuestionStatus.UNANSWERED;
 
-    @Column(name = "best_score")
-    private Integer bestScore;
-
-    // 그날 몇 번째로 받은 질문인지 (1~3)
     @Column(name = "daily_seq", nullable = false)
     private Integer dailySeq;
 

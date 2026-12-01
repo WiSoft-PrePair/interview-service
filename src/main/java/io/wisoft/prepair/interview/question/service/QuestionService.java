@@ -32,14 +32,13 @@ public class QuestionService {
     private final QuestionReader questionReader;
 
     public CursorResponse<QuestionPreview> getQuestions(UUID memberId, QuestionCursorRequest request) {
-        Slice<Question> questions = questionReader
-                .getQuestions(
-                        memberId,
-                        request.tag(),
-                        normalize(request.keyword()),
-                        request.cursor(),
-                        PageRequest.of(0, request.size())
-                );
+        Slice<Question> questions = questionReader.getQuestions(
+                memberId,
+                request.tag(),
+                normalize(request.keyword()),
+                request.cursor(),
+                PageRequest.of(0, request.size())
+        );
 
         List<QuestionPreview> contents = questions.getContent().stream()
                 .map(QuestionPreview::from)
@@ -57,7 +56,7 @@ public class QuestionService {
         return QuestionDetail.from(question);
     }
 
-
+    // 검색어 정리 | 소문자·공백 제거로 쿼리 비교 방식과 맞추고, LIKE 특수문자(\ % _)는 글자 그대로 찾게 이스케이프
     private String normalize(String keyword) {
         if (keyword == null || keyword.isBlank()) {
             return null;
@@ -96,6 +95,6 @@ public class QuestionService {
                 LocalDate.now(ZoneId.of("Asia/Seoul"))
         );
 
-        return QuestionQuota.of(used, Question.DAILY_LIMIT, Question.DAILY_LIMIT - used);
+        return QuestionQuota.of(used, QuestionAssigner.DAILY_LIMIT, QuestionAssigner.DAILY_LIMIT - used);
     }
 }

@@ -1,0 +1,7 @@
+id,tag,type,highlights,dropped,summary_len,guide_len,duration_ms,input_tokens,output_tokens,error,사소한지적_없음,방향_적절,말투,틀린곳_짚음,메모
+ps-log-good-a,PROBLEM_SOLVING,good-a,3,0,68,395,14555,1307,689,,,,,,
+ps-log-good-b,PROBLEM_SOLVING,good-b,3,0,54,268,11221,1319,505,,,,,,
+ps-log-good-c,PROBLEM_SOLVING,good-c,2,0,87,274,10877,1222,473,,,,,,
+ps-timeout-good-a,PROBLEM_SOLVING,good-a,3,0,70,378,13577,1316,647,,,,,,
+ps-timeout-good-b,PROBLEM_SOLVING,good-b,3,0,71,365,11648,1301,589,,,,,,
+ps-timeout-good-c,PROBLEM_SOLVING,good-c,3,0,79,321,13015,1238,566,,,,,,

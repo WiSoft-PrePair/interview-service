@@ -2,8 +2,6 @@ package io.wisoft.prepair.interview.answer.service;
 
 import io.wisoft.prepair.interview.answer.entity.Answer;
 import io.wisoft.prepair.interview.answer.repository.AnswerRepository;
-import io.wisoft.prepair.interview.common.exception.BusinessException;
-import io.wisoft.prepair.interview.common.exception.ErrorCode;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
@@ -18,10 +16,5 @@ public class AnswerReader {
 
     public List<Answer> getAnswers(UUID questionId) {
         return answerRepository.findHistory(questionId);
-    }
-
-    public Answer getAnswer(UUID answerId, UUID memberId) {
-        return answerRepository.findOwned(answerId, memberId)
-                .orElseThrow(() -> new BusinessException(ErrorCode.ANSWER_NOT_FOUND));
     }
 }

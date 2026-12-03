@@ -10,6 +10,7 @@ import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.MissingRequestHeaderException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.context.request.async.AsyncRequestNotUsableException;
 import org.springframework.web.method.annotation.HandlerMethodValidationException;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 import org.springframework.web.multipart.MaxUploadSizeExceededException;
@@ -125,6 +126,12 @@ public class GlobalExceptionHandler {
         return ResponseEntity
                 .status(ErrorCode.VIDEO_FILE_TOO_LARGE.getHttpStatus())
                 .body(ErrorResponse.of(ErrorCode.VIDEO_FILE_TOO_LARGE));
+    }
+
+    @ExceptionHandler(AsyncRequestNotUsableException.class)
+    public ResponseEntity<Void> handleDisconnected(AsyncRequestNotUsableException e) {
+        log.debug("클라이언트 연결 종료");
+        return null;
     }
 
     @ExceptionHandler(Exception.class)

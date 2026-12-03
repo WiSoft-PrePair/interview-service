@@ -6,6 +6,7 @@ import ch.qos.logback.core.read.ListAppender;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import io.wisoft.prepair.interview.answer.entity.Feedback;
 import io.wisoft.prepair.interview.external.openai.client.OpenAiFeedbackClient;
+import io.wisoft.prepair.interview.external.openai.support.FeedbackConverter;
 import io.wisoft.prepair.interview.external.openai.support.OpenAiChat;
 import io.wisoft.prepair.interview.question.entity.enums.QuestionTag;
 import io.wisoft.prepair.interview.support.TestcontainersConfiguration;
@@ -44,6 +45,9 @@ class FeedbackEval {
     private OpenAiFeedbackClient feedbackClient;
 
     @Autowired
+    private FeedbackConverter feedbackConverter;
+
+    @Autowired
     private JsonMapper jsonMapper;
 
     @Test
@@ -52,7 +56,7 @@ class FeedbackEval {
         EvalSet set = jsonMapper.readValue(ANSWERS.toFile(), EvalSet.class);
 
         // 01. 로그 수집 | 버려진 형광펜 수와 토큰은 로그에만 남아서 그대로 받아 센다
-        ListAppender<ILoggingEvent> logs = listen(OpenAiFeedbackClient.class, OpenAiChat.class);
+        ListAppender<ILoggingEvent> logs = listen(OpenAiFeedbackClient.class, FeedbackConverter.class, OpenAiChat.class);
 
         // 02. 실행 | 한 건씩 차례로 (로그를 건별로 나누려고), 실패해도 기록하고 다음 건으로
         List<Result> results = new ArrayList<>();
@@ -62,7 +66,8 @@ class FeedbackEval {
             logs.list.clear();
             long start = System.nanoTime();
             try {
-                Feedback feedback = feedbackClient.generate(QuestionTag.valueOf(item.tag()), item.question(), item.answer());
+                String json = feedbackClient.generate(QuestionTag.valueOf(item.tag()), item.question(), item.answer()).collect(Collectors.joining()).block();
+                Feedback feedback = feedbackConverter.convert(item.answer(), json);
                 results.add(Result.of(item, feedback, elapsed(start), logs.list, null));
             } catch (Exception e) {
                 results.add(Result.of(item, null, elapsed(start), logs.list, e.getMessage()));

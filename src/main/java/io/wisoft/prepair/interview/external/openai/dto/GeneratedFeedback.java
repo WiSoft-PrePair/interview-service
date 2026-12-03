@@ -4,10 +4,10 @@ import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 
 import java.util.List;
 
-@JsonPropertyOrder({"comments", "summary", "guide", "followUps"})
+@JsonPropertyOrder({"summary", "comments", "guide", "followUps"})
 public record GeneratedFeedback(
-        List<Comment> comments,
         String summary,
+        List<Comment> comments,
         String guide,
         List<String> followUps
 ) {

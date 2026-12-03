@@ -56,7 +56,7 @@ public class AnswerController {
     private ServerSentEvent<?> toEvent(FeedbackEvent event) {
         return switch (event) {
             case FeedbackEvent.Chunk chunk -> ServerSentEvent
-                    .builder(chunk.text())
+                    .builder(chunk)
                     .event("chunk")
                     .build();
 

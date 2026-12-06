@@ -23,10 +23,10 @@ public class S3FileStorage {
 
     private final S3Client s3Client;
 
-    @Value("${cloud.aws.s3.bucket}")
+    @Value("${aws.s3.bucket}")
     private String bucket;
 
-    @Value("${cloud.aws.cloudfront.media-base-url}")
+    @Value("${aws.cloudfront.url}")
     private String mediaBaseUrl;
 
     @Retryable(

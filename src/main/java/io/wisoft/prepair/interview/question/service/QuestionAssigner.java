@@ -13,7 +13,6 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
 import java.time.LocalDate;
-import java.time.ZoneId;
 import java.util.UUID;
 
 @Component
@@ -29,7 +28,7 @@ public class QuestionAssigner {
     private final QuestionPoolReader poolReader;
 
     public QuestionDetail assign(UUID memberId, QuestionTag tag) {
-        LocalDate today = LocalDate.now(ZoneId.of("Asia/Seoul"));
+        LocalDate today = LocalDate.now();
 
         // 01. 한도 확인 | 오늘 받은 개수를 돌려줌
         int todayCount = checkLimit(memberId, today);

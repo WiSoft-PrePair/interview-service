@@ -55,3 +55,6 @@ AGENTS.md
 .agents
 .superpowers
 docs
+
+# Local DB scripts
+/db/

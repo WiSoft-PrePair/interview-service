@@ -29,6 +29,9 @@ public enum ErrorCode {
     ANSWER_NOT_FOUND(HttpStatus.NOT_FOUND, "답변을 찾을 수 없습니다."),
     SESSION_NOT_FOUND(HttpStatus.NOT_FOUND, "면접 세션을 찾을 수 없습니다."),
     SESSION_NOT_FINISHED(HttpStatus.BAD_REQUEST, "아직 종료되지 않은 면접 세션입니다."),
+    VIDEO_DAILY_LIMIT_EXCEEDED(HttpStatus.CONFLICT, "오늘 볼 수 있는 화상 면접을 모두 사용했습니다."),
+    VIDEO_SET_NOT_FOUND(HttpStatus.NOT_FOUND, "질문 세트를 찾을 수 없습니다."),
+    VIDEO_ASSIGN_CONFLICT(HttpStatus.CONFLICT, "요청이 겹쳤습니다. 잠시 후 다시 시도해 주세요."),
 
     // 영상 처리
     VIDEO_FILE_TOO_LARGE(HttpStatus.CONTENT_TOO_LARGE, "파일 크기가 제한을 초과했습니다. (최대 150MB)"),

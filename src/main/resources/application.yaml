@@ -54,10 +54,9 @@ admin:
   api-key: ${X_ADMIN_KEY}
 
 ### AWS (S3·CloudFront) ###
-cloud:
-  aws:
-    s3:
-      bucket: ${S3_BUCKET}
-      region: ${S3_REGION}
-    cloudfront:
-      media-base-url: https://prepair.woomin.dev
+aws:
+  s3:
+    bucket: ${S3_BUCKET}
+    region: ${S3_REGION}
+  cloudfront:
+    url: https://prepair.woomin.dev

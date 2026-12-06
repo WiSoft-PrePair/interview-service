@@ -17,7 +17,6 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Instant;
 import java.time.LocalDate;
-import java.time.ZoneId;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Locale;
@@ -90,11 +89,7 @@ public class QuestionService {
     }
 
     public QuestionQuota getQuota(UUID memberId) {
-        int used = questionReader.countToday(
-                memberId,
-                LocalDate.now(ZoneId.of("Asia/Seoul"))
-        );
-
+        int used = questionReader.countToday(memberId, LocalDate.now());
         return QuestionQuota.of(used, QuestionAssigner.DAILY_LIMIT, QuestionAssigner.DAILY_LIMIT - used);
     }
 }

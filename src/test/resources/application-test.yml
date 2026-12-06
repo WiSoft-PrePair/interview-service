@@ -18,8 +18,9 @@ admin:
   api-key: test-admin-key
 
 ### AWS (S3) ###
-cloud:
-  aws:
-    s3:
-      region: ap-northeast-2
-      bucket: test-dummy-bucket
+aws:
+  s3:
+    region: ap-northeast-2
+    bucket: test-dummy-bucket
+  cloudfront:
+    url: https://test.example.com

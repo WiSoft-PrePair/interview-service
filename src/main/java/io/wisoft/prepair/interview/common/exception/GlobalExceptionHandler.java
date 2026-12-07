@@ -13,7 +13,6 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.context.request.async.AsyncRequestNotUsableException;
 import org.springframework.web.method.annotation.HandlerMethodValidationException;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
-import org.springframework.web.multipart.MaxUploadSizeExceededException;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 import java.util.List;
@@ -118,14 +117,6 @@ public class GlobalExceptionHandler {
         return ResponseEntity
                 .status(ErrorCode.METHOD_NOT_ALLOWED.getHttpStatus())
                 .body(ErrorResponse.of(ErrorCode.METHOD_NOT_ALLOWED));
-    }
-
-    @ExceptionHandler(MaxUploadSizeExceededException.class)
-    public ResponseEntity<ErrorResponse> handleMaxUploadSizeExceeded(MaxUploadSizeExceededException e) {
-        log.debug("업로드 크기 제한 초과");
-        return ResponseEntity
-                .status(ErrorCode.VIDEO_FILE_TOO_LARGE.getHttpStatus())
-                .body(ErrorResponse.of(ErrorCode.VIDEO_FILE_TOO_LARGE));
     }
 
     @ExceptionHandler(AsyncRequestNotUsableException.class)

@@ -7,7 +7,7 @@ logging:
     root: INFO
     io.wisoft.prepair.interview: ${APP_LOG_LEVEL:INFO}
 
-### Spring Common (애플리케이션·프로필·JSON·파일 업로드) ###
+### Spring Common (애플리케이션·프로필·JSON) ###
 spring:
   application:
     name: prepair-interview
@@ -17,11 +17,6 @@ spring:
 
   jackson:
     property-naming-strategy: SNAKE_CASE
-
-  servlet:
-    multipart:
-      max-file-size: 150MB
-      max-request-size: 155MB
 
   ai:
     openai:
@@ -42,21 +37,11 @@ external:
     url: ${MEMBER_SERVICE_URL}
     api-key: ${MEMBER_SERVICE_API_KEY}
 
-  openai:
-    api-key: ${OPENAI_API_KEY}
-    api-url: https://api.openai.com/v1/chat/completions
-    model: gpt-4o-mini
-    whisper-url: https://api.openai.com/v1/audio/transcriptions
-    whisper-model: whisper-1
-
 ### 관리자 API (/api/interviews/admin/**) ###
 admin:
   api-key: ${X_ADMIN_KEY}
 
-### AWS (S3·CloudFront) ###
+### AWS (CloudFront) ###
 aws:
-  s3:
-    bucket: ${S3_BUCKET}
-    region: ${S3_REGION}
   cloudfront:
     url: https://prepair.woomin.dev

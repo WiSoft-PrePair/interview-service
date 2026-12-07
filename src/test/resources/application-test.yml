@@ -10,17 +10,11 @@ external:
     url: http://localhost:7200
     api-key: test-api-key
 
-  openai:
-    api-key: test-openai-key
-
 ### 관리자 API (/api/interviews/admin/**) ###
 admin:
   api-key: test-admin-key
 
-### AWS (S3) ###
+### AWS (CloudFront) ###
 aws:
-  s3:
-    region: ap-northeast-2
-    bucket: test-dummy-bucket
   cloudfront:
     url: https://test.example.com

@@ -33,7 +33,7 @@ public class VideoUploader {
     }
 
     private String checkType(String contentType) {
-        String type = contentType.split(";")[0].trim();
+        String type = contentType.split(";", 2)[0].trim();
 
         if (!CONTENT_TYPES.contains(type)) {
             throw new BusinessException(ErrorCode.VIDEO_TYPE_NOT_ALLOWED);

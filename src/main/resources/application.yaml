@@ -41,7 +41,10 @@ external:
 admin:
   api-key: ${X_ADMIN_KEY}
 
-### AWS (CloudFront) ###
+### AWS (S3·CloudFront) ###
 aws:
+  s3:
+    bucket: ${S3_BUCKET}
+    region: ${S3_REGION}
   cloudfront:
     url: https://prepair.woomin.dev

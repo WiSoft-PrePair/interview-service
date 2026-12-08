@@ -3,6 +3,7 @@ package io.wisoft.prepair.interview.video.service;
 import io.wisoft.prepair.interview.common.exception.BusinessException;
 import io.wisoft.prepair.interview.common.exception.ErrorCode;
 import io.wisoft.prepair.interview.video.entity.VideoQuestion;
+import io.wisoft.prepair.interview.video.entity.VideoSession;
 import io.wisoft.prepair.interview.video.repository.VideoQuestionRepository;
 import io.wisoft.prepair.interview.video.repository.VideoSessionRepository;
 import lombok.RequiredArgsConstructor;
@@ -31,5 +32,10 @@ public class VideoReader {
         }
 
         return questions;
+    }
+
+    public VideoSession getSession(UUID sessionId, UUID memberId) {
+        return sessionRepository.findOwned(sessionId, memberId)
+                .orElseThrow(() -> new BusinessException(ErrorCode.SESSION_NOT_FOUND));
     }
 }

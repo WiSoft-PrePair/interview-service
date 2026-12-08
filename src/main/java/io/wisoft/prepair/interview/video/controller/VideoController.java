@@ -3,11 +3,13 @@ package io.wisoft.prepair.interview.video.controller;
 import io.wisoft.prepair.interview.common.response.ApiResponse;
 import io.wisoft.prepair.interview.video.dto.request.VideoAssignRequest;
 import io.wisoft.prepair.interview.video.dto.request.VideoUploadRequest;
+import io.wisoft.prepair.interview.video.dto.response.VideoAnswerResponse;
 import io.wisoft.prepair.interview.video.dto.response.VideoAssignResponse;
 import io.wisoft.prepair.interview.video.dto.response.VideoQuota;
 import io.wisoft.prepair.interview.video.dto.response.VideoUploadResponse;
 import io.wisoft.prepair.interview.video.service.VideoAssigner;
 import io.wisoft.prepair.interview.video.service.VideoService;
+import io.wisoft.prepair.interview.video.service.VideoSubmitter;
 import io.wisoft.prepair.interview.video.service.VideoUploader;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Max;
@@ -27,6 +29,7 @@ public class VideoController {
     private final VideoAssigner videoAssigner;
     private final VideoService videoService;
     private final VideoUploader videoUploader;
+    private final VideoSubmitter videoSubmitter;
 
     @PostMapping
     public ResponseEntity<ApiResponse<VideoAssignResponse>> assign(
@@ -57,5 +60,16 @@ public class VideoController {
         VideoUploadResponse data = videoUploader.issue(memberId, sessionId, seq, request.contentType());
         ApiResponse<VideoUploadResponse> response = ApiResponse.of(data, "업로드 주소를 발급했습니다.");
         return ResponseEntity.ok(response);
+    }
+
+    @PostMapping("/{sessionId}/answers/{seq}")
+    public ResponseEntity<ApiResponse<VideoAnswerResponse>> submit(
+            @RequestHeader("X-User-Id") UUID memberId,
+            @PathVariable UUID sessionId,
+            @PathVariable @Min(1) @Max(5) int seq
+    ) {
+        VideoAnswerResponse data = videoSubmitter.submit(memberId, sessionId, seq);
+        ApiResponse<VideoAnswerResponse> response = ApiResponse.of(data, "화상 면접 답변을 제출했습니다.");
+        return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 }

@@ -30,6 +30,8 @@ public enum ErrorCode {
     VIDEO_SET_NOT_FOUND(HttpStatus.NOT_FOUND, "질문 세트를 찾을 수 없습니다."),
     VIDEO_ASSIGN_CONFLICT(HttpStatus.CONFLICT, "요청이 겹쳤습니다. 잠시 후 다시 시도해 주세요."),
     VIDEO_TYPE_NOT_ALLOWED(HttpStatus.BAD_REQUEST, "webm 또는 mp4 영상만 올릴 수 있습니다."),
+    VIDEO_NOT_UPLOADED(HttpStatus.BAD_REQUEST, "영상이 아직 업로드되지 않았습니다."),
+    VIDEO_ANSWER_DUPLICATED(HttpStatus.CONFLICT, "이미 제출한 답변입니다."),
 
     // 영상 처리
 

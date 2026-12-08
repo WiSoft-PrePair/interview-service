@@ -31,16 +31,12 @@ public class VideoAnswer extends BaseTimeEntity {
     @Column(nullable = false)
     private Integer seq;
 
-    @Column(nullable = false, columnDefinition = "TEXT")
-    private String question;
-
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     private VideoAnswerStatus status = VideoAnswerStatus.PENDING;
 
-    public VideoAnswer(VideoSession videoSession, int seq, String question) {
+    public VideoAnswer(VideoSession videoSession, int seq) {
         this.videoSession = videoSession;
         this.seq = seq;
-        this.question = question;
     }
 }

@@ -14,7 +14,10 @@ external:
 admin:
   api-key: test-admin-key
 
-### AWS (CloudFront) ###
+### AWS (S3·CloudFront) ###
 aws:
+  s3:
+    bucket: test-dummy-bucket
+    region: ap-northeast-2
   cloudfront:
     url: https://test.example.com

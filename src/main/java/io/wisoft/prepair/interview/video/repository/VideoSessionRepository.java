@@ -6,6 +6,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 import java.time.LocalDate;
+import java.util.Optional;
 import java.util.UUID;
 
 public interface VideoSessionRepository extends JpaRepository<VideoSession, UUID> {
@@ -19,4 +20,14 @@ public interface VideoSessionRepository extends JpaRepository<VideoSession, UUID
             """)
     int countToday(@Param("memberId") UUID memberId,
                    @Param("today") LocalDate today);
+
+    // 내 세션 | 세션 ID와 회원이 모두 맞는 세션
+    @Query("""
+            SELECT s
+            FROM VideoSession s
+            WHERE s.id = :sessionId
+                AND s.memberId = :memberId
+            """)
+    Optional<VideoSession> findOwned(@Param("sessionId") UUID sessionId,
+                                     @Param("memberId") UUID memberId);
 }

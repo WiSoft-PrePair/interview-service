@@ -2,11 +2,16 @@ package io.wisoft.prepair.interview.video.controller;
 
 import io.wisoft.prepair.interview.common.response.ApiResponse;
 import io.wisoft.prepair.interview.video.dto.request.VideoAssignRequest;
+import io.wisoft.prepair.interview.video.dto.request.VideoUploadRequest;
 import io.wisoft.prepair.interview.video.dto.response.VideoAssignResponse;
 import io.wisoft.prepair.interview.video.dto.response.VideoQuota;
+import io.wisoft.prepair.interview.video.dto.response.VideoUploadResponse;
 import io.wisoft.prepair.interview.video.service.VideoAssigner;
 import io.wisoft.prepair.interview.video.service.VideoService;
+import io.wisoft.prepair.interview.video.service.VideoUploader;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -21,6 +26,7 @@ public class VideoController {
 
     private final VideoAssigner videoAssigner;
     private final VideoService videoService;
+    private final VideoUploader videoUploader;
 
     @PostMapping
     public ResponseEntity<ApiResponse<VideoAssignResponse>> assign(
@@ -38,6 +44,18 @@ public class VideoController {
     ) {
         VideoQuota data = videoService.getQuota(memberId);
         ApiResponse<VideoQuota> response = ApiResponse.of(data, "오늘 남은 횟수를 조회했습니다.");
+        return ResponseEntity.ok(response);
+    }
+
+    @PostMapping("/{sessionId}/answers/{seq}/upload-url")
+    public ResponseEntity<ApiResponse<VideoUploadResponse>> issueUploadUrl(
+            @RequestHeader("X-User-Id") UUID memberId,
+            @PathVariable UUID sessionId,
+            @PathVariable @Min(1) @Max(5) int seq,
+            @Valid @RequestBody VideoUploadRequest request
+    ) {
+        VideoUploadResponse data = videoUploader.issue(memberId, sessionId, seq, request.contentType());
+        ApiResponse<VideoUploadResponse> response = ApiResponse.of(data, "업로드 주소를 발급했습니다.");
         return ResponseEntity.ok(response);
     }
 }

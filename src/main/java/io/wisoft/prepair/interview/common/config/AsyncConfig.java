@@ -21,4 +21,15 @@ public class AsyncConfig {
         executor.setThreadNamePrefix("question-pool");
         return executor;
     }
+
+    // 화상 답변 분석 | 동시에 2개까지, 나머지는 대기열에서 차례로
+    @Bean
+    public Executor videoAnalysisExecutor() {
+        ThreadPoolTaskExecutor executor = new ThreadPoolTaskExecutor();
+        executor.setCorePoolSize(2);
+        executor.setMaxPoolSize(2);
+        executor.setQueueCapacity(100);
+        executor.setThreadNamePrefix("video-analysis");
+        return executor;
+    }
 }

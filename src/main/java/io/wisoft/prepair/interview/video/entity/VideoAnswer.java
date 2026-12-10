@@ -35,8 +35,16 @@ public class VideoAnswer extends BaseTimeEntity {
     @Column(nullable = false)
     private VideoAnswerStatus status = VideoAnswerStatus.PENDING;
 
+    @Embedded
+    private VideoFeedback feedback;
+
     public VideoAnswer(VideoSession videoSession, int seq) {
         this.videoSession = videoSession;
         this.seq = seq;
+    }
+
+    public void complete(VideoFeedback feedback) {
+        this.feedback = feedback;
+        this.status = VideoAnswerStatus.DONE;
     }
 }

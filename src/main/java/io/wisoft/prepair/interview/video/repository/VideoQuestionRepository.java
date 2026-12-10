@@ -6,6 +6,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
 public interface VideoQuestionRepository extends JpaRepository<VideoQuestion, UUID> {
@@ -18,4 +19,14 @@ public interface VideoQuestionRepository extends JpaRepository<VideoQuestion, UU
             ORDER BY q.seq
             """)
     List<VideoQuestion> findSet(@Param("setNo") int setNo);
+
+    // 세트 질문 하나 | 세트 번호와 순번이 같은 질문
+    @Query("""
+            SELECT q
+            FROM VideoQuestion q
+            WHERE q.setNo = :setNo
+                AND q.seq = :seq
+            """)
+    Optional<VideoQuestion> findInSet(@Param("setNo") int setNo,
+                                    @Param("seq") int seq);
 }

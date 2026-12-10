@@ -32,6 +32,8 @@ public enum ErrorCode {
     VIDEO_TYPE_NOT_ALLOWED(HttpStatus.BAD_REQUEST, "webm 또는 mp4 영상만 올릴 수 있습니다."),
     VIDEO_NOT_UPLOADED(HttpStatus.BAD_REQUEST, "영상이 아직 업로드되지 않았습니다."),
     VIDEO_ANSWER_DUPLICATED(HttpStatus.CONFLICT, "이미 제출한 답변입니다."),
+    VIDEO_ANSWER_NOT_FOUND(HttpStatus.NOT_FOUND, "답변을 찾을 수 없습니다."),
+    VIDEO_QUESTION_NOT_FOUND(HttpStatus.NOT_FOUND, "질문을 찾을 수 없습니다."),
 
     // 영상 처리
 

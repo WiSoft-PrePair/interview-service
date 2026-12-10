@@ -31,11 +31,17 @@ spring:
         timeout: 60s
         max-retries: 1
 
-### 외부 서비스 (멤버·OpenAI) ###
+
+### 외부 서비스 (Member·Gemini) ###
 external:
   member-service:
     url: ${MEMBER_SERVICE_URL}
     api-key: ${MEMBER_SERVICE_API_KEY}
+
+  gemini:
+    api-key: ${GEMINI_API_KEY}
+    model: gemini-3.5-flash-lite
+    timeout: 300s
 
 ### 관리자 API (/api/interviews/admin/**) ###
 admin:

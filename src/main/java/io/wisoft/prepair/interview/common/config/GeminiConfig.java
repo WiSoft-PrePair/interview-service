@@ -19,6 +19,7 @@ public class GeminiConfig {
         return Client.builder()
                 .apiKey(apiKey)
                 .httpOptions(HttpOptions.builder()
+                        .apiVersion("v1beta")
                         .timeout((int) timeout.toMillis())
                         .build())
                 .build();

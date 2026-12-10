@@ -12,7 +12,10 @@ external:
 
   gemini:
     api-key: test-gemini-key
-    model: gemini-3.5-flash-lite
+    stt:
+      model: gemini-3.5-transcribe
+    report:
+      model: gemini-3.5-flash-lite
 
 ### 관리자 API (/api/interviews/admin/**) ###
 admin:

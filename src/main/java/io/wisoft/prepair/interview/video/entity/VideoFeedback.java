@@ -12,15 +12,14 @@ public record VideoFeedback(
         @Column(columnDefinition = "TEXT")
         String transcript,
 
+        @JdbcTypeCode(SqlTypes.JSON)
+        @Column(columnDefinition = "JSONB")
+        List<VideoWord> words,
+
         @Column(columnDefinition = "TEXT")
-        String improvedAnswer,
+        String guide,
 
-        @JdbcTypeCode(SqlTypes.JSON)
-        @Column(columnDefinition = "JSONB")
-        List<Integer> gaze,
-
-        @JdbcTypeCode(SqlTypes.JSON)
-        @Column(columnDefinition = "JSONB")
-        List<VideoHabit> habits
+        @Column(columnDefinition = "TEXT")
+        String improvedAnswer
 ) {
 }

@@ -13,7 +13,7 @@ import software.amazon.awssdk.services.s3.model.NoSuchKeyException;
 @RequiredArgsConstructor
 public class S3Reader {
 
-    private static final long MAX_VIDEO_BYTES = 75L * 1024 * 1024;
+    private static final long MAX_BYTES = 30L * 1024 * 1024;
 
     private final S3Client s3Client;
 
@@ -29,11 +29,11 @@ public class S3Reader {
         }
     }
 
-    public VideoFile read(String key) {
+    public MediaFile read(String key) {
         HeadObjectResponse head = head(key);
 
-        if (head.contentLength() > MAX_VIDEO_BYTES) {
-            throw new IllegalStateException("영상 크기 초과: key=" + key + ", bytes=" + head.contentLength());
+        if (head.contentLength() > MAX_BYTES) {
+            throw new IllegalStateException("파일 크기 초과: key=" + key + ", bytes=" + head.contentLength());
         }
 
         byte[] bytes = s3Client.getObjectAsBytes(GetObjectRequest.builder()
@@ -41,7 +41,7 @@ public class S3Reader {
                 .key(key)
                 .build()).asByteArrayUnsafe();
 
-        return new VideoFile(bytes, head.contentType());
+        return new MediaFile(bytes, head.contentType());
     }
 
     private HeadObjectResponse head(String key) {

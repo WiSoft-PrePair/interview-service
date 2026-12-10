@@ -15,29 +15,32 @@ import java.util.UUID;
 @RequiredArgsConstructor
 public class VideoUploader {
 
-    private static final Set<String> CONTENT_TYPES = Set.of("video/webm", "video/mp4");
+    private static final Set<String> AUDIO_TYPES = Set.of("audio/webm", "audio/mp4");
+    private static final Set<String> VIDEO_TYPES = Set.of("video/webm", "video/mp4");
 
     private final VideoReader videoReader;
     private final S3UrlSigner urlSigner;
 
-    public VideoUploadResponse issue(UUID memberId, UUID sessionId, int seq, String contentType) {
+    public VideoUploadResponse issue(UUID memberId, UUID sessionId, int seq, String audioType, String videoType) {
         // 01. 세션 확인 | 남의 면접에 올리지 못하게
         videoReader.getSession(sessionId, memberId);
 
-        // 02. 형식 확인 | 분석할 수 있는 영상만
-        String type = checkType(contentType);
+        // 02. 형식 확인 | 분석할 수 있는 음성·영상만
+        String audio = checkType(audioType, AUDIO_TYPES, ErrorCode.AUDIO_TYPE_NOT_ALLOWED);
+        String video = checkType(videoType, VIDEO_TYPES, ErrorCode.VIDEO_TYPE_NOT_ALLOWED);
 
-        // 03. 주소 발급 | 브라우저가 S3에 바로 올리도록
+        // 03. 주소 발급 | 브라우저가 S3에 음성·영상을 바로 올리도록
         return VideoUploadResponse.of(
-                urlSigner.sign(S3Keys.answerVideo(sessionId, seq), type)
+                urlSigner.sign(S3Keys.answerAudio(sessionId, seq), audio),
+                urlSigner.sign(S3Keys.answerVideo(sessionId, seq), video)
         );
     }
 
-    private String checkType(String contentType) {
+    private String checkType(String contentType, Set<String> allowed, ErrorCode errorCode) {
         String type = contentType.split(";", 2)[0].trim();
 
-        if (!CONTENT_TYPES.contains(type)) {
-            throw new BusinessException(ErrorCode.VIDEO_TYPE_NOT_ALLOWED);
+        if (!allowed.contains(type)) {
+            throw new BusinessException(errorCode);
         }
 
         return type;

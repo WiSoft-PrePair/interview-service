@@ -1,0 +1,65 @@
+package io.wisoft.prepair.interview.external.gemini.support;
+
+import com.google.genai.gaos.models.interactions.*;
+import io.wisoft.prepair.interview.external.gemini.dto.SttTranscript;
+import io.wisoft.prepair.interview.external.gemini.dto.TimedWord;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.stereotype.Component;
+import org.springframework.util.StringUtils;
+
+import java.util.List;
+import java.util.stream.Stream;
+
+@Slf4j
+@Component
+public class SttParser {
+
+    public SttTranscript parse(Interaction interaction) {
+        // 01. 변환 | 스크립트, 단어별 시각을 꺼냄
+        String transcript = interaction.outputText().orElse(null);
+        List<TimedWord> words = findWords(interaction);
+
+        // 02. 검증 | 처리가 안 끝났거나, 스크립트는 있는데 단어별 시각이 없으면 실패
+        validate(interaction, transcript, words);
+
+        // 03. 무음 확인 | 스크립트가 비었으면 말이 없었던 것
+        if (!StringUtils.hasText(transcript)) {
+            return new SttTranscript("", List.of());
+        }
+
+        return new SttTranscript(transcript.strip(), words);
+    }
+
+    private void validate(Interaction interaction, String transcript, List<TimedWord> words) {
+        InteractionStatus status = interaction.status().orElse(null);
+
+        boolean invalid = !InteractionStatus.COMPLETED.equals(status)
+                || (StringUtils.hasText(transcript) && words.isEmpty());
+
+        if (invalid) {
+            log.warn("Gemini STT 검증 실패: status={}, words={}", status, words.size());
+            throw new IllegalStateException("Gemini STT 검증 실패");
+        }
+    }
+
+    private List<TimedWord> findWords(Interaction interaction) {
+        return interaction.steps().orElse(List.of()).stream()
+                .flatMap(step -> step instanceof ModelOutputStep output ? output.content().orElse(List.of()).stream() : Stream.empty())
+                .flatMap(content -> content instanceof TextContent text ? text.annotations().orElse(List.of()).stream() : Stream.empty())
+                .filter(WordInfo.class::isInstance)
+                .map(annotation -> toWord((WordInfo) annotation))
+                .toList();
+    }
+
+    private TimedWord toWord(WordInfo info) {
+        return new TimedWord(
+                info.text().orElse(""),
+                toSeconds(info.startOffset().orElse("0s")),
+                toSeconds(info.endOffset().orElse("0s"))
+        );
+    }
+
+    private double toSeconds(String offset) {
+        return Double.parseDouble(offset.substring(0, offset.length() - 1));
+    }
+}

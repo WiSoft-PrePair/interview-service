@@ -57,7 +57,7 @@ public class VideoController {
             @PathVariable @Min(1) @Max(5) int seq,
             @Valid @RequestBody VideoUploadRequest request
     ) {
-        VideoUploadResponse data = videoUploader.issue(memberId, sessionId, seq, request.contentType());
+        VideoUploadResponse data = videoUploader.issue(memberId, sessionId, seq, request.audioType(), request.videoType());
         ApiResponse<VideoUploadResponse> response = ApiResponse.of(data, "업로드 주소를 발급했습니다.");
         return ResponseEntity.ok(response);
     }

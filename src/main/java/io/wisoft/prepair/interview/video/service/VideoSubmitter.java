@@ -25,8 +25,9 @@ public class VideoSubmitter {
         // 01. 세션 확인 | 남의 면접에 제출하지 못하게
         VideoSession session = videoReader.getSession(sessionId, memberId);
 
-        // 02. 영상 확인 | 올리지 않은 답변이 분석되지 않게
-        checkUploaded(S3Keys.answerVideo(sessionId, seq));
+        // 02. 업로드 확인 | 음성·영상을 모두 올린 답변만 분석되게
+        checkUploaded(S3Keys.answerAudio(sessionId, seq), ErrorCode.AUDIO_NOT_UPLOADED);
+        checkUploaded(S3Keys.answerVideo(sessionId, seq), ErrorCode.VIDEO_NOT_UPLOADED);
 
         // 03. 답변 저장 | 분석이 이어서 시작되도록
         VideoAnswer answer = videoWriter.saveAnswer(session, seq);
@@ -37,9 +38,9 @@ public class VideoSubmitter {
         return VideoAnswerResponse.from(answer);
     }
 
-    private void checkUploaded(String key) {
+    private void checkUploaded(String key, ErrorCode errorCode) {
         if (!s3Reader.exists(key)) {
-            throw new BusinessException(ErrorCode.VIDEO_NOT_UPLOADED);
+            throw new BusinessException(errorCode);
         }
     }
 }

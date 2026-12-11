@@ -5,6 +5,7 @@ import io.wisoft.prepair.interview.common.exception.ErrorCode;
 import io.wisoft.prepair.interview.video.entity.VideoAnswer;
 import io.wisoft.prepair.interview.video.entity.VideoQuestion;
 import io.wisoft.prepair.interview.video.entity.VideoSession;
+import io.wisoft.prepair.interview.video.entity.enums.VideoSessionStatus;
 import io.wisoft.prepair.interview.video.repository.VideoAnswerRepository;
 import io.wisoft.prepair.interview.video.repository.VideoQuestionRepository;
 import io.wisoft.prepair.interview.video.repository.VideoSessionRepository;
@@ -39,7 +40,17 @@ public class VideoReader {
 
     public VideoSession getSession(UUID sessionId, UUID memberId) {
         return sessionRepository.findOwned(sessionId, memberId)
-                .orElseThrow(() -> new BusinessException(ErrorCode.SESSION_NOT_FOUND));
+                .orElseThrow(() -> new BusinessException(ErrorCode.VIDEO_SESSION_NOT_FOUND));
+    }
+
+    public VideoSession getActiveSession(UUID sessionId, UUID memberId) {
+        VideoSession session = getSession(sessionId, memberId);
+
+        if (session.getSessionStatus() != VideoSessionStatus.IN_PROGRESS) {
+            throw new BusinessException(ErrorCode.VIDEO_SESSION_CLOSED);
+        }
+
+        return session;
     }
 
     public VideoAnswer getAnswer(UUID answerId) {
@@ -50,5 +61,9 @@ public class VideoReader {
     public VideoQuestion getQuestion(int setNo, int seq) {
         return questionRepository.findInSet(setNo, seq)
                 .orElseThrow(() -> new BusinessException(ErrorCode.VIDEO_QUESTION_NOT_FOUND));
+    }
+
+    public List<UUID> getReportTargetIds() {
+        return sessionRepository.getReportTargetIds();
     }
 }

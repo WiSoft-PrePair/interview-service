@@ -31,7 +31,6 @@ spring:
         timeout: 60s
         max-retries: 1
 
-
 ### 외부 서비스 (Member·Gemini) ###
 external:
   member-service:
@@ -57,3 +56,8 @@ aws:
     region: ${S3_REGION}
   cloudfront:
     url: https://prepair.woomin.dev
+
+### 화상 면접 (리포트 스케줄러) ###
+video:
+  report:
+    poll-delay: 5s

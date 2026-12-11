@@ -3,14 +3,8 @@ package io.wisoft.prepair.interview.video.controller;
 import io.wisoft.prepair.interview.common.response.ApiResponse;
 import io.wisoft.prepair.interview.video.dto.request.VideoAssignRequest;
 import io.wisoft.prepair.interview.video.dto.request.VideoUploadRequest;
-import io.wisoft.prepair.interview.video.dto.response.VideoAnswerResponse;
-import io.wisoft.prepair.interview.video.dto.response.VideoAssignResponse;
-import io.wisoft.prepair.interview.video.dto.response.VideoQuota;
-import io.wisoft.prepair.interview.video.dto.response.VideoUploadResponse;
-import io.wisoft.prepair.interview.video.service.VideoAssigner;
-import io.wisoft.prepair.interview.video.service.VideoService;
-import io.wisoft.prepair.interview.video.service.VideoSubmitter;
-import io.wisoft.prepair.interview.video.service.VideoUploader;
+import io.wisoft.prepair.interview.video.dto.response.*;
+import io.wisoft.prepair.interview.video.service.*;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
@@ -30,13 +24,14 @@ public class VideoController {
     private final VideoService videoService;
     private final VideoUploader videoUploader;
     private final VideoSubmitter videoSubmitter;
+    private final VideoCloser videoCloser;
 
     @PostMapping
-    public ResponseEntity<ApiResponse<VideoAssignResponse>> assign(
+    public ResponseEntity<ApiResponse<VideoAssignResponse>> assignQuestion(
             @RequestHeader("X-User-Id") UUID memberId,
             @Valid @RequestBody VideoAssignRequest request
     ) {
-        VideoAssignResponse data = videoAssigner.assign(memberId, request.setNo());
+        VideoAssignResponse data = videoAssigner.assignQuestion(memberId, request.setNo());
         ApiResponse<VideoAssignResponse> response = ApiResponse.of(data, "화상 면접을 시작했습니다.");
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
@@ -57,19 +52,29 @@ public class VideoController {
             @PathVariable @Min(1) @Max(5) int seq,
             @Valid @RequestBody VideoUploadRequest request
     ) {
-        VideoUploadResponse data = videoUploader.issue(memberId, sessionId, seq, request.audioType(), request.videoType());
+        VideoUploadResponse data = videoUploader.issueUploadUrl(memberId, sessionId, seq, request.audioType(), request.videoType());
         ApiResponse<VideoUploadResponse> response = ApiResponse.of(data, "업로드 주소를 발급했습니다.");
         return ResponseEntity.ok(response);
     }
 
     @PostMapping("/{sessionId}/answers/{seq}")
-    public ResponseEntity<ApiResponse<VideoAnswerResponse>> submit(
+    public ResponseEntity<ApiResponse<VideoAnswerResponse>> submitAnswer(
             @RequestHeader("X-User-Id") UUID memberId,
             @PathVariable UUID sessionId,
             @PathVariable @Min(1) @Max(5) int seq
     ) {
-        VideoAnswerResponse data = videoSubmitter.submit(memberId, sessionId, seq);
+        VideoAnswerResponse data = videoSubmitter.submitAnswer(memberId, sessionId, seq);
         ApiResponse<VideoAnswerResponse> response = ApiResponse.of(data, "화상 면접 답변을 제출했습니다.");
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
+    }
+
+    @PostMapping("/{sessionId}/close")
+    public ResponseEntity<ApiResponse<VideoCloseResponse>> closeSession(
+            @RequestHeader("X-User-Id") UUID memberId,
+            @PathVariable UUID sessionId
+    ) {
+        VideoCloseResponse data = videoCloser.closeSession(memberId, sessionId);
+        ApiResponse<VideoCloseResponse> response = ApiResponse.of(data, "화상 면접을 종료했습니다.");
+        return ResponseEntity.ok(response);
     }
 }

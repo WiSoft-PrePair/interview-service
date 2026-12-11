@@ -6,6 +6,8 @@ import io.wisoft.prepair.interview.video.entity.VideoAnswer;
 import io.wisoft.prepair.interview.video.entity.VideoFeedback;
 import io.wisoft.prepair.interview.video.entity.VideoSession;
 import io.wisoft.prepair.interview.video.entity.enums.VideoAnswerStatus;
+import io.wisoft.prepair.interview.video.entity.enums.VideoReportStatus;
+import io.wisoft.prepair.interview.video.entity.enums.VideoSessionStatus;
 import io.wisoft.prepair.interview.video.repository.VideoAnswerRepository;
 import io.wisoft.prepair.interview.video.repository.VideoSessionRepository;
 import lombok.RequiredArgsConstructor;
@@ -13,7 +15,6 @@ import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.security.spec.ECField;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.util.UUID;
@@ -26,8 +27,7 @@ public class VideoWriter {
     private final VideoSessionRepository sessionRepository;
     private final VideoAnswerRepository answerRepository;
 
-    // 충돌 처리 | 동시 요청이 같은 순번이면 유니크 제약에 걸려 409
-    public VideoSession save(UUID memberId, int setNo, int dailySeq, LocalDate assignedDate) {
+    public VideoSession saveSession(UUID memberId, int setNo, int dailySeq, LocalDate assignedDate) {
         try {
             return sessionRepository.saveAndFlush(
                     new VideoSession(memberId, setNo, dailySeq, assignedDate)
@@ -37,7 +37,6 @@ public class VideoWriter {
         }
     }
 
-    // 중복 처리 | 같은 순번을 다시 제출하면 유니크 제약에 걸려 409
     public VideoAnswer saveAnswer(VideoSession session, int seq) {
         try {
             return answerRepository.saveAndFlush(
@@ -48,14 +47,30 @@ public class VideoWriter {
         }
     }
 
-    public void markFailed(UUID answerId) {
+    public void failAnswer(UUID answerId) {
         answerRepository.markStatus(answerId, VideoAnswerStatus.FAILED, Instant.now());
     }
 
-    public void complete(UUID answerId, VideoFeedback feedback) {
+    public void completeAnswer(UUID answerId, VideoFeedback feedback) {
         VideoAnswer answer = answerRepository.findById(answerId)
                 .orElseThrow(() -> new BusinessException(ErrorCode.VIDEO_ANSWER_NOT_FOUND));
 
         answer.complete(feedback);
+    }
+
+    public void closeSession(UUID sessionId) {
+        VideoReportStatus reportStatus = answerRepository.countInSession(sessionId) > 0
+                ? VideoReportStatus.PENDING
+                : VideoReportStatus.NONE;
+
+        sessionRepository.markStatus(
+                sessionId, VideoSessionStatus.DONE, reportStatus, Instant.now()
+        );
+    }
+
+    public boolean startReport(UUID sessionId) {
+        return sessionRepository.markReportStatus(
+                sessionId, VideoReportStatus.PENDING, VideoReportStatus.GENERATING, Instant.now()
+        ) == 1;
     }
 }

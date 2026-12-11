@@ -25,6 +25,7 @@ public interface VideoAnswerRepository extends JpaRepository<VideoAnswer, UUID> 
                     @Param("status") VideoAnswerStatus status,
                     @Param("now") Instant now);
 
+    // 답변과 세션 | 답변 ID가 같은 답변을 세션과 함께
     @Query("""
             SELECT a
             FROM VideoAnswer a
@@ -32,4 +33,12 @@ public interface VideoAnswerRepository extends JpaRepository<VideoAnswer, UUID> 
             WHERE a.id = :answerId
             """)
     Optional<VideoAnswer> findWithSession(@Param("answerId") UUID answerId);
+
+    // 세션 답변 수 | 세션에 제출된 답변
+    @Query("""  
+            SELECT COUNT(*)
+            FROM VideoAnswer a
+            WHERE a.videoSession.id = :sessionId
+            """)
+    int countInSession(@Param("sessionId") UUID sessionId);
 }

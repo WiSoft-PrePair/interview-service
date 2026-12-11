@@ -21,15 +21,15 @@ public class VideoUploader {
     private final VideoReader videoReader;
     private final S3UrlSigner urlSigner;
 
-    public VideoUploadResponse issue(UUID memberId, UUID sessionId, int seq, String audioType, String videoType) {
-        // 01. 세션 확인 | 남의 면접에 올리지 못하게
-        videoReader.getSession(sessionId, memberId);
+    public VideoUploadResponse issueUploadUrl(UUID memberId, UUID sessionId, int seq, String audioType, String videoType) {
+        // 01. 세션 확인 | 남의 면접이나 종료된 면접에는 업로드 불가
+        videoReader.getActiveSession(sessionId, memberId);
 
-        // 02. 형식 확인 | 분석할 수 있는 음성·영상만
+        // 02. 형식 확인 | 분석 가능한 음성·영상 형식만 허용
         String audio = checkType(audioType, AUDIO_TYPES, ErrorCode.AUDIO_TYPE_NOT_ALLOWED);
         String video = checkType(videoType, VIDEO_TYPES, ErrorCode.VIDEO_TYPE_NOT_ALLOWED);
 
-        // 03. 주소 발급 | 브라우저가 S3에 음성·영상을 바로 올리도록
+        // 03. 주소 발급 | 브라우저가 S3에 직접 올리도록 서명 주소 발급
         return VideoUploadResponse.of(
                 urlSigner.sign(S3Keys.answerAudio(sessionId, seq), audio),
                 urlSigner.sign(S3Keys.answerVideo(sessionId, seq), video)

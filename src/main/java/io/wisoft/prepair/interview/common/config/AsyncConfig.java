@@ -11,7 +11,7 @@ import java.util.concurrent.Executor;
 @EnableAsync
 public class AsyncConfig {
 
-    // 질문 풀 생성 | 한 번에 하나만 실행, 실행 중이면 새 요청은 거절 (같은 생성이 겹쳐 비용이 두 배로 나가는 것 방지)
+    // 질문 풀 생성 | 한 번에 하나만 실행, 실행 중이면 새 요청을 거절해 중복 생성 비용 방지
     @Bean
     public Executor questionPoolExecutor() {
         ThreadPoolTaskExecutor executor = new ThreadPoolTaskExecutor();
@@ -22,7 +22,18 @@ public class AsyncConfig {
         return executor;
     }
 
-    // 화상 답변 분석 | 동시에 2개까지, 나머지는 대기열에서 차례로
+    // 화상 답변 리뷰 | 동시에 2개까지 실행, 나머지는 대기열에서 차례로 처리
+    @Bean
+    public Executor videoReviewExecutor() {
+        ThreadPoolTaskExecutor executor = new ThreadPoolTaskExecutor();
+        executor.setCorePoolSize(2);
+        executor.setMaxPoolSize(2);
+        executor.setQueueCapacity(100);
+        executor.setThreadNamePrefix("video-review");
+        return executor;
+    }
+
+    // 화상 영상 분석 | 리포트 생성이 길어도 답변 리뷰가 밀리지 않게 풀 분리
     @Bean
     public Executor videoAnalysisExecutor() {
         ThreadPoolTaskExecutor executor = new ThreadPoolTaskExecutor();

@@ -1,5 +1,6 @@
 package io.wisoft.prepair.interview.video.entity;
 
+import io.wisoft.prepair.interview.video.entity.enums.VideoReportStatus;
 import io.wisoft.prepair.interview.video.entity.enums.VideoSessionStatus;
 import io.wisoft.prepair.interview.common.support.BaseTimeEntity;
 import jakarta.persistence.*;
@@ -17,6 +18,10 @@ import java.util.UUID;
         uniqueConstraints = @UniqueConstraint(
                 name = "uk_video_session_member_date_seq",
                 columnNames = {"member_id", "assigned_date", "daily_seq"}
+        ),
+        indexes = @Index(
+                name = "idx_video_session_report_status",
+                columnList = "report_status, updated_at"
         ),
         check = @CheckConstraint(
                 name = "ck_video_session_daily_seq",
@@ -43,8 +48,12 @@ public class VideoSession extends BaseTimeEntity {
     private LocalDate assignedDate;
 
     @Enumerated(EnumType.STRING)
-    @Column(nullable = false)
-    private VideoSessionStatus status = VideoSessionStatus.IN_PROGRESS;
+    @Column(name = "session_status", nullable = false)
+    private VideoSessionStatus sessionStatus = VideoSessionStatus.IN_PROGRESS;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "report_status", nullable = false)
+    private VideoReportStatus reportStatus = VideoReportStatus.NONE;
 
     public VideoSession(UUID memberId, int setNo, int dailySeq, LocalDate assignedDate) {
         this.memberId = memberId;

@@ -26,19 +26,19 @@ public class VideoAssigner {
     @Value("${aws.cloudfront.url}")
     private String cloudfrontUrl;
 
-    public VideoAssignResponse assign(UUID memberId, int setNo) {
+    public VideoAssignResponse assignQuestion(UUID memberId, int setNo) {
         LocalDate today = LocalDate.now();
 
-        // 01. 한도 확인 | 오늘 시작한 면접 수를 돌려줌
+        // 01. 한도 확인 | 오늘 시작한 면접 수로 하루 한도 검사
         int todayCount = checkLimit(memberId, today);
 
-        // 02. 질문 조회 | 세트의 질문을 순서대로
+        // 02. 질문 조회 | 세트의 질문을 순서대로 조회
         List<VideoQuestion> questions = videoReader.getQuestions(setNo);
 
-        // 03. 세션 저장 | 고른 세트 번호·오늘 순번과 함께
-        VideoSession session = videoWriter.save(memberId, setNo, todayCount + 1, today);
+        // 03. 세션 저장 | 세트 번호·오늘 순번과 함께 저장
+        VideoSession session = videoWriter.saveSession(memberId, setNo, todayCount + 1, today);
 
-        // 04. 응답 | 질문마다 음성 주소
+        // 04. 응답 | 질문마다 음성 주소를 담아 반환
         List<VideoQuestionInfo> result = questions.stream()
                 .map(question -> VideoQuestionInfo.of(question, audioUrl(question)))
                 .toList();

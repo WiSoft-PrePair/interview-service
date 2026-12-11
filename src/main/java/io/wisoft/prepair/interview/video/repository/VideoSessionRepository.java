@@ -3,7 +3,9 @@ package io.wisoft.prepair.interview.video.repository;
 import io.wisoft.prepair.interview.video.entity.VideoSession;
 import io.wisoft.prepair.interview.video.entity.enums.VideoReportStatus;
 import io.wisoft.prepair.interview.video.entity.enums.VideoSessionStatus;
+import jakarta.persistence.LockModeType;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -80,4 +82,13 @@ public interface VideoSessionRepository extends JpaRepository<VideoSession, UUID
                          @Param("expected") VideoReportStatus expected,
                          @Param("next") VideoReportStatus next,
                          @Param("now") Instant now);
+
+    // 세션 잠금 | 제출·종료가 겹치지 않도록 세션 행을 잠그고 조회
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("""
+            SELECT s
+            FROM VideoSession s
+            WHERE s.id = :sessionId
+            """)
+    Optional<VideoSession> findForUpdate(@Param("sessionId") UUID sessionId);
 }

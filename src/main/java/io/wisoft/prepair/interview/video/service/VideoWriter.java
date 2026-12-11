@@ -37,7 +37,13 @@ public class VideoWriter {
         }
     }
 
-    public VideoAnswer saveAnswer(VideoSession session, int seq) {
+    public VideoAnswer saveAnswer(UUID sessionId, int seq) {
+        VideoSession session = lockSession(sessionId);
+
+        if (session.getSessionStatus() != VideoSessionStatus.IN_PROGRESS) {
+            throw new BusinessException(ErrorCode.VIDEO_SESSION_CLOSED);
+        }
+
         try {
             return answerRepository.saveAndFlush(
                     new VideoAnswer(session, seq)
@@ -59,6 +65,12 @@ public class VideoWriter {
     }
 
     public void closeSession(UUID sessionId) {
+        VideoSession session = lockSession(sessionId);
+
+        if (session.getSessionStatus() != VideoSessionStatus.IN_PROGRESS) {
+            return;
+        }
+
         VideoReportStatus reportStatus = answerRepository.countInSession(sessionId) > 0
                 ? VideoReportStatus.PENDING
                 : VideoReportStatus.NONE;
@@ -72,5 +84,10 @@ public class VideoWriter {
         return sessionRepository.markReportStatus(
                 sessionId, VideoReportStatus.PENDING, VideoReportStatus.GENERATING, Instant.now()
         ) == 1;
+    }
+
+    private VideoSession lockSession(UUID sessionId) {
+        return sessionRepository.findForUpdate(sessionId)
+                .orElseThrow(() -> new BusinessException(ErrorCode.VIDEO_SESSION_NOT_FOUND));
     }
 }

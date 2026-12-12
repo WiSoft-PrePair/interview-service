@@ -3,7 +3,7 @@ package io.wisoft.prepair.interview.external.gemini.support;
 import com.google.genai.gaos.models.interactions.*;
 import io.wisoft.prepair.interview.common.exception.BusinessException;
 import io.wisoft.prepair.interview.common.exception.ErrorCode;
-import io.wisoft.prepair.interview.external.gemini.dto.SttTranscript;
+import io.wisoft.prepair.interview.external.gemini.dto.GeneratedTranscript;
 import io.wisoft.prepair.interview.external.gemini.dto.TimedWord;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
@@ -16,7 +16,7 @@ import java.util.stream.Stream;
 @Component
 public class SttParser {
 
-    public SttTranscript parse(Interaction interaction) {
+    public GeneratedTranscript parse(Interaction interaction) {
         // 01. 변환 | 스크립트, 단어별 시각을 꺼냄
         String transcript = interaction.outputText().orElse(null);
         List<TimedWord> words = findWords(interaction);
@@ -26,10 +26,10 @@ public class SttParser {
 
         // 03. 무음 확인 | 스크립트가 비었으면 말이 없었던 것
         if (!StringUtils.hasText(transcript)) {
-            return new SttTranscript("", List.of());
+            return new GeneratedTranscript("", List.of());
         }
 
-        return new SttTranscript(transcript.strip(), words);
+        return new GeneratedTranscript(transcript.strip(), words);
     }
 
     private void validate(Interaction interaction, String transcript, List<TimedWord> words) {

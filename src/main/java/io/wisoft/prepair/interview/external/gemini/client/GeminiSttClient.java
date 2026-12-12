@@ -5,7 +5,7 @@ import com.google.genai.gaos.models.interactions.*;
 import com.google.genai.gaos.models.operations.CreateInteractionRequestBody;
 import io.wisoft.prepair.interview.common.exception.BusinessException;
 import io.wisoft.prepair.interview.common.exception.ErrorCode;
-import io.wisoft.prepair.interview.external.gemini.dto.SttTranscript;
+import io.wisoft.prepair.interview.external.gemini.dto.GeneratedTranscript;
 import io.wisoft.prepair.interview.external.gemini.support.SttParser;
 import io.wisoft.prepair.interview.external.storage.MediaFile;
 import lombok.RequiredArgsConstructor;
@@ -27,7 +27,7 @@ public class GeminiSttClient {
     @Value("${external.gemini.stt.model}")
     private String model;
 
-    public SttTranscript transcribe(MediaFile audio) {
+    public GeneratedTranscript transcribe(MediaFile audio) {
         AudioContent content = AudioContent.builder()
                 .data(Base64.getEncoder().encodeToString(audio.bytes()))
                 .mimeType(AudioContentMimeType.of(audio.type()))

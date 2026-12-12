@@ -8,6 +8,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 import java.time.Instant;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -41,4 +42,15 @@ public interface VideoAnswerRepository extends JpaRepository<VideoAnswer, UUID> 
             WHERE a.videoSession.id = :sessionId
             """)
     int countInSession(@Param("sessionId") UUID sessionId);
+
+    // 완료 답변 | 세션의 DONE 답변을 세션과 함께, seq 순
+    @Query("""
+            SELECT a
+            FROM VideoAnswer a
+            JOIN FETCH a.videoSession
+            WHERE a.videoSession.id = :sessionId
+                AND a.status = io.wisoft.prepair.interview.video.entity.enums.VideoAnswerStatus.DONE
+            ORDER BY a.seq
+            """)
+    List<VideoAnswer> findDone(@Param("sessionId") UUID sessionId);
 }

@@ -1,7 +1,7 @@
 package io.wisoft.prepair.interview.video.service;
 
 import io.wisoft.prepair.interview.external.gemini.client.GeminiSttClient;
-import io.wisoft.prepair.interview.external.gemini.dto.SttTranscript;
+import io.wisoft.prepair.interview.external.gemini.dto.GeneratedTranscript;
 import io.wisoft.prepair.interview.external.openai.client.OpenAiVideoFeedbackClient;
 import io.wisoft.prepair.interview.external.openai.dto.GeneratedVideoFeedback;
 import io.wisoft.prepair.interview.external.storage.S3Keys;
@@ -44,7 +44,7 @@ public class VideoReviewer {
             MediaFile audio = s3Reader.read(S3Keys.answerAudio(answer.getVideoSession().getId(), answer.getSeq()));
 
             // 03. STT | 음성을 스크립트와 단어별 시각으로 변환
-            SttTranscript stt = sttClient.transcribe(audio);
+            GeneratedTranscript stt = sttClient.transcribe(audio);
 
             // 04. 무음 확인 | 말이 없으면 평가 없이 안내만 저장
             if (stt.words().isEmpty()) {
@@ -64,7 +64,7 @@ public class VideoReviewer {
         }
     }
 
-    private VideoFeedback toFeedback(SttTranscript stt, GeneratedVideoFeedback feedback) {
+    private VideoFeedback toFeedback(GeneratedTranscript stt, GeneratedVideoFeedback feedback) {
         List<VideoWord> words = stt.words().stream()
                 .map(word -> new VideoWord(word.word(), word.start(), word.end()))
                 .toList();

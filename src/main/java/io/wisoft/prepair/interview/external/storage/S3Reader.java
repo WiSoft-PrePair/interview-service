@@ -3,11 +3,9 @@ package io.wisoft.prepair.interview.external.storage;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
+import software.amazon.awssdk.core.ResponseInputStream;
 import software.amazon.awssdk.services.s3.S3Client;
-import software.amazon.awssdk.services.s3.model.GetObjectRequest;
-import software.amazon.awssdk.services.s3.model.HeadObjectRequest;
-import software.amazon.awssdk.services.s3.model.HeadObjectResponse;
-import software.amazon.awssdk.services.s3.model.NoSuchKeyException;
+import software.amazon.awssdk.services.s3.model.*;
 
 @Component
 @RequiredArgsConstructor
@@ -49,5 +47,15 @@ public class S3Reader {
                 .bucket(bucket)
                 .key(key)
                 .build());
+    }
+
+    public MediaStream open(String key) {
+        ResponseInputStream<GetObjectResponse> content = s3Client.getObject(GetObjectRequest.builder()
+                .bucket(bucket)
+                .key(key)
+                .build());
+
+        GetObjectResponse response = content.response();
+        return new MediaStream(content, response.contentLength(), response.contentType());
     }
 }

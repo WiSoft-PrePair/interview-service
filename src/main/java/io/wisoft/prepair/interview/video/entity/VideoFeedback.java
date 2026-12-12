@@ -16,6 +16,10 @@ public record VideoFeedback(
         @Column(columnDefinition = "JSONB")
         List<VideoWord> words,
 
+        @JdbcTypeCode(SqlTypes.JSON)
+        @Column(columnDefinition = "JSONB")
+        List<Integer> fillers,
+
         @Column(columnDefinition = "TEXT")
         String guide,
 

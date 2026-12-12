@@ -4,6 +4,7 @@ import io.wisoft.prepair.interview.common.exception.BusinessException;
 import io.wisoft.prepair.interview.common.exception.ErrorCode;
 import io.wisoft.prepair.interview.video.entity.VideoAnswer;
 import io.wisoft.prepair.interview.video.entity.VideoFeedback;
+import io.wisoft.prepair.interview.video.entity.VideoReport;
 import io.wisoft.prepair.interview.video.entity.VideoSession;
 import io.wisoft.prepair.interview.video.entity.enums.VideoAnswerStatus;
 import io.wisoft.prepair.interview.video.entity.enums.VideoReportStatus;
@@ -86,14 +87,24 @@ public class VideoWriter {
         ) == 1;
     }
 
-    private VideoSession lockSession(UUID sessionId) {
-        return sessionRepository.findForUpdate(sessionId)
-                .orElseThrow(() -> new BusinessException(ErrorCode.VIDEO_SESSION_NOT_FOUND));
-    }
-
     public void failReport(UUID sessionId) {
         sessionRepository.markReportStatus(
                 sessionId, VideoReportStatus.GENERATING, VideoReportStatus.FAILED, Instant.now()
         );
+    }
+
+    public void completeReport(UUID sessionId, VideoReport report) {
+        VideoSession session = lockSession(sessionId);
+
+        if (session.getReportStatus() != VideoReportStatus.GENERATING) {
+            return;
+        }
+
+        session.completeReport(report);
+    }
+
+    private VideoSession lockSession(UUID sessionId) {
+        return sessionRepository.findForUpdate(sessionId)
+                .orElseThrow(() -> new BusinessException(ErrorCode.VIDEO_SESSION_NOT_FOUND));
     }
 }

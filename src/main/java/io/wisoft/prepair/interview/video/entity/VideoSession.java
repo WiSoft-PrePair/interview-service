@@ -55,10 +55,18 @@ public class VideoSession extends BaseTimeEntity {
     @Column(name = "report_status", nullable = false)
     private VideoReportStatus reportStatus = VideoReportStatus.NONE;
 
+    @Embedded
+    private VideoReport report;
+
     public VideoSession(UUID memberId, int setNo, int dailySeq, LocalDate assignedDate) {
         this.memberId = memberId;
         this.setNo = setNo;
         this.dailySeq = dailySeq;
         this.assignedDate = assignedDate;
+    }
+
+    public void completeReport(VideoReport report) {
+        this.report = report;
+        this.reportStatus = VideoReportStatus.DONE;
     }
 }

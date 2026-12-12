@@ -50,7 +50,12 @@ public enum ErrorCode {
 
     // 외부 연동 OpenAI | 응답 실패·형식 오류
     OPENAI_API_ERROR(HttpStatus.SERVICE_UNAVAILABLE, "AI 응답을 받지 못했습니다. 잠시 후 다시 시도해 주세요."),
-    OPENAI_INVALID_RESPONSE(HttpStatus.SERVICE_UNAVAILABLE, "AI 응답을 받지 못했습니다. 잠시 후 다시 시도해 주세요.");
+    OPENAI_INVALID_RESPONSE(HttpStatus.SERVICE_UNAVAILABLE, "AI 응답을 받지 못했습니다. 잠시 후 다시 시도해 주세요."),
+
+    // 외부 연동 Gemini | 응답 실패·형식 오류·파일 처리 실패
+    GEMINI_API_ERROR(HttpStatus.SERVICE_UNAVAILABLE, "AI 응답을 받지 못했습니다. 잠시 후 다시 시도해 주세요."),
+    GEMINI_INVALID_RESPONSE(HttpStatus.SERVICE_UNAVAILABLE, "AI 응답을 받지 못했습니다. 잠시 후 다시 시도해 주세요."),
+    GEMINI_FILE_FAILED(HttpStatus.SERVICE_UNAVAILABLE, "영상을 처리하지 못했습니다.");
 
     private final HttpStatus httpStatus;
     private final String message;

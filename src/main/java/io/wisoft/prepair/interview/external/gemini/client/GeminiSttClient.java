@@ -3,6 +3,8 @@ package io.wisoft.prepair.interview.external.gemini.client;
 import com.google.genai.Client;
 import com.google.genai.gaos.models.interactions.*;
 import com.google.genai.gaos.models.operations.CreateInteractionRequestBody;
+import io.wisoft.prepair.interview.common.exception.BusinessException;
+import io.wisoft.prepair.interview.common.exception.ErrorCode;
 import io.wisoft.prepair.interview.external.gemini.dto.SttTranscript;
 import io.wisoft.prepair.interview.external.gemini.support.SttParser;
 import io.wisoft.prepair.interview.external.storage.MediaFile;
@@ -48,7 +50,7 @@ public class GeminiSttClient {
         Interaction interaction = client.interactions
                 .create(CreateInteractionRequestBody.of(request))
                 .interaction()
-                .orElseThrow(() -> new IllegalStateException("STT 응답 없음"));
+                .orElseThrow(() -> new BusinessException(ErrorCode.GEMINI_INVALID_RESPONSE));
 
         return sttParser.parse(interaction);
     }

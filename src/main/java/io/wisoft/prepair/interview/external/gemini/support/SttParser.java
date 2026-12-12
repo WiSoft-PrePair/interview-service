@@ -1,6 +1,8 @@
 package io.wisoft.prepair.interview.external.gemini.support;
 
 import com.google.genai.gaos.models.interactions.*;
+import io.wisoft.prepair.interview.common.exception.BusinessException;
+import io.wisoft.prepair.interview.common.exception.ErrorCode;
 import io.wisoft.prepair.interview.external.gemini.dto.SttTranscript;
 import io.wisoft.prepair.interview.external.gemini.dto.TimedWord;
 import lombok.extern.slf4j.Slf4j;
@@ -38,7 +40,7 @@ public class SttParser {
 
         if (invalid) {
             log.warn("Gemini STT 검증 실패: status={}, words={}", status, words.size());
-            throw new IllegalStateException("Gemini STT 검증 실패");
+            throw new BusinessException(ErrorCode.GEMINI_INVALID_RESPONSE);
         }
     }
 

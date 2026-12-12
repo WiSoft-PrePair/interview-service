@@ -90,4 +90,10 @@ public class VideoWriter {
         return sessionRepository.findForUpdate(sessionId)
                 .orElseThrow(() -> new BusinessException(ErrorCode.VIDEO_SESSION_NOT_FOUND));
     }
+
+    public void failReport(UUID sessionId) {
+        sessionRepository.markReportStatus(
+                sessionId, VideoReportStatus.GENERATING, VideoReportStatus.FAILED, Instant.now()
+        );
+    }
 }

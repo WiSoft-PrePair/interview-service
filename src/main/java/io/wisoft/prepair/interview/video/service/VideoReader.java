@@ -66,4 +66,14 @@ public class VideoReader {
     public List<UUID> getReportTargetIds() {
         return sessionRepository.getReportTargetIds();
     }
+
+    public List<VideoAnswer> getDoneAnswers(UUID sessionId) {
+        List<VideoAnswer> answers = answerRepository.findDone(sessionId);
+
+        if (answers.isEmpty()) {
+            throw new BusinessException(ErrorCode.VIDEO_ANSWER_NOT_FOUND);
+        }
+
+        return answers;
+    }
 }

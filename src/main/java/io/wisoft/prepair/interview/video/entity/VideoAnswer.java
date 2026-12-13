@@ -1,5 +1,6 @@
 package io.wisoft.prepair.interview.video.entity;
 
+import io.wisoft.prepair.interview.video.entity.vo.AnswerReview;
 import io.wisoft.prepair.interview.video.entity.enums.VideoAnswerStatus;
 import io.wisoft.prepair.interview.common.support.BaseTimeEntity;
 import jakarta.persistence.*;
@@ -36,15 +37,15 @@ public class VideoAnswer extends BaseTimeEntity {
     private VideoAnswerStatus status = VideoAnswerStatus.PENDING;
 
     @Embedded
-    private VideoFeedback feedback;
+    private AnswerReview review;
 
     public VideoAnswer(VideoSession videoSession, int seq) {
         this.videoSession = videoSession;
         this.seq = seq;
     }
 
-    public void complete(VideoFeedback feedback) {
-        this.feedback = feedback;
+    public void complete(AnswerReview review) {
+        this.review = review;
         this.status = VideoAnswerStatus.DONE;
     }
 }

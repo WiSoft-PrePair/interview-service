@@ -1,5 +1,10 @@
 package io.wisoft.prepair.interview.video.controller;
 
+import io.wisoft.prepair.interview.video.service.progress.VideoAssigner;
+import io.wisoft.prepair.interview.video.service.progress.VideoUploader;
+import io.wisoft.prepair.interview.video.service.progress.VideoSubmitter;
+import io.wisoft.prepair.interview.video.service.progress.VideoCloser;
+import io.wisoft.prepair.interview.video.service.VideoService;
 import io.wisoft.prepair.interview.common.response.ApiResponse;
 import io.wisoft.prepair.interview.video.dto.request.VideoAssignRequest;
 import io.wisoft.prepair.interview.video.dto.request.VideoUploadRequest;

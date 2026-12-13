@@ -4,6 +4,13 @@ import java.util.List;
 
 public record GeneratedTranscript(
         String transcript,
-        List<TimedWord> words
+        List<Word> words
 ) {
+
+    public record Word(
+            String word,
+            double start,
+            double end
+    ) {
+    }
 }

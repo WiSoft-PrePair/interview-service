@@ -5,10 +5,10 @@ import com.google.genai.types.Content;
 import com.google.genai.types.GenerateContentConfig;
 import com.google.genai.types.GenerateContentResponse;
 import com.google.genai.types.Part;
-import io.wisoft.prepair.interview.external.gemini.dto.GeneratedVideoReport;
-import io.wisoft.prepair.interview.external.gemini.dto.VideoAnalysisInput;
-import io.wisoft.prepair.interview.external.gemini.prompt.VideoAnalysisPrompt;
-import io.wisoft.prepair.interview.external.gemini.support.VideoAnalysisParser;
+import io.wisoft.prepair.interview.external.gemini.dto.GeneratedReport;
+import io.wisoft.prepair.interview.external.gemini.dto.ReportInput;
+import io.wisoft.prepair.interview.external.gemini.prompt.ReportPrompt;
+import io.wisoft.prepair.interview.external.gemini.support.ReportParser;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
@@ -21,32 +21,32 @@ import java.util.List;
 public class GeminiVideoClient {
 
     private final Client client;
-    private final VideoAnalysisPrompt videoAnalysisPrompt;
-    private final VideoAnalysisParser videoAnalysisParser;
+    private final ReportPrompt reportPrompt;
+    private final ReportParser reportParser;
 
     @Value("${external.gemini.video.model}")
     private String model;
 
-    public GeneratedVideoReport generate(List<VideoAnalysisInput> inputs) {
+    public GeneratedReport generate(List<ReportInput> inputs) {
         List<Part> parts = new ArrayList<>();
 
         for (int i = 0; i < inputs.size(); i++) {
-            VideoAnalysisInput input = inputs.get(i);
+            ReportInput input = inputs.get(i);
 
             parts.add(Part.fromUri(input.video().uri(), input.video().mimeType()));
-            parts.add(Part.fromText(videoAnalysisPrompt.answer(i + 1, input)));
+            parts.add(Part.fromText(reportPrompt.answer(i + 1, input)));
         }
 
         GenerateContentConfig config = GenerateContentConfig.builder()
-                .systemInstruction(Content.fromParts(Part.fromText(videoAnalysisPrompt.system())))
+                .systemInstruction(Content.fromParts(Part.fromText(reportPrompt.system())))
                 .responseMimeType("application/json")
-                .responseJsonSchema(videoAnalysisPrompt.schema())
+                .responseJsonSchema(reportPrompt.schema())
                 .build();
 
         GenerateContentResponse response = client.models.generateContent(
                 model, Content.fromParts(parts.toArray(Part[]::new)), config
         );
 
-        return videoAnalysisParser.parse(response.text());
+        return reportParser.parse(response.text());
     }
 }

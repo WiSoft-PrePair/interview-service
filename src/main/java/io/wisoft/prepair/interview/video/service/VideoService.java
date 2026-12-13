@@ -1,5 +1,6 @@
 package io.wisoft.prepair.interview.video.service;
 
+import io.wisoft.prepair.interview.video.service.progress.VideoAssigner;
 import io.wisoft.prepair.interview.video.dto.response.VideoQuota;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;

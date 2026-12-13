@@ -1,5 +1,7 @@
-package io.wisoft.prepair.interview.video.service;
+package io.wisoft.prepair.interview.video.service.progress;
 
+import io.wisoft.prepair.interview.video.service.VideoReader;
+import io.wisoft.prepair.interview.video.service.VideoWriter;
 import io.wisoft.prepair.interview.common.exception.BusinessException;
 import io.wisoft.prepair.interview.common.exception.ErrorCode;
 import io.wisoft.prepair.interview.video.dto.response.VideoAssignResponse;

@@ -1,6 +1,6 @@
 package io.wisoft.prepair.interview.video.scheduler;
 
-import io.wisoft.prepair.interview.video.service.VideoAnalyzer;
+import io.wisoft.prepair.interview.video.service.analysis.SessionReporter;
 import io.wisoft.prepair.interview.video.service.VideoReader;
 import io.wisoft.prepair.interview.video.service.VideoWriter;
 import lombok.RequiredArgsConstructor;
@@ -16,7 +16,7 @@ public class VideoReportScheduler {
 
     private final VideoReader videoReader;
     private final VideoWriter videoWriter;
-    private final VideoAnalyzer videoAnalyzer;
+    private final SessionReporter sessionReporter;
 
     @Scheduled(fixedDelayString = "${video.report.poll-delay}")
     public void execute() {
@@ -28,8 +28,8 @@ public class VideoReportScheduler {
             if (!videoWriter.startReport(sessionId)) {
                 continue;
             }
-            // 03. 영상 분석 시작 | Gemini 호출 비동기로 수행
-            videoAnalyzer.analyzeSession(sessionId);
+            // 03. 리포트 생성 시작 | 영상 분석·지표 계산·저장을 비동기로 수행
+            sessionReporter.report(sessionId);
         }
     }
 }

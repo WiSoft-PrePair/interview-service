@@ -3,8 +3,8 @@ package io.wisoft.prepair.interview.video.service;
 import io.wisoft.prepair.interview.common.exception.BusinessException;
 import io.wisoft.prepair.interview.common.exception.ErrorCode;
 import io.wisoft.prepair.interview.video.entity.VideoAnswer;
-import io.wisoft.prepair.interview.video.entity.VideoFeedback;
-import io.wisoft.prepair.interview.video.entity.VideoReport;
+import io.wisoft.prepair.interview.video.entity.vo.AnswerReview;
+import io.wisoft.prepair.interview.video.entity.vo.SessionReport;
 import io.wisoft.prepair.interview.video.entity.VideoSession;
 import io.wisoft.prepair.interview.video.entity.enums.VideoAnswerStatus;
 import io.wisoft.prepair.interview.video.entity.enums.VideoReportStatus;
@@ -58,11 +58,11 @@ public class VideoWriter {
         answerRepository.markStatus(answerId, VideoAnswerStatus.FAILED, Instant.now());
     }
 
-    public void completeAnswer(UUID answerId, VideoFeedback feedback) {
+    public void completeAnswer(UUID answerId, AnswerReview review) {
         VideoAnswer answer = answerRepository.findById(answerId)
                 .orElseThrow(() -> new BusinessException(ErrorCode.VIDEO_ANSWER_NOT_FOUND));
 
-        answer.complete(feedback);
+        answer.complete(review);
     }
 
     public void closeSession(UUID sessionId) {
@@ -93,7 +93,7 @@ public class VideoWriter {
         );
     }
 
-    public void completeReport(UUID sessionId, VideoReport report) {
+    public void completeReport(UUID sessionId, SessionReport report) {
         VideoSession session = lockSession(sessionId);
 
         if (session.getReportStatus() != VideoReportStatus.GENERATING) {

@@ -1,4 +1,4 @@
-package io.wisoft.prepair.interview.video.entity;
+package io.wisoft.prepair.interview.video.entity.vo;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Embeddable;
@@ -8,22 +8,24 @@ import org.hibernate.type.SqlTypes;
 import java.util.List;
 
 @Embeddable
-public record VideoFeedback(
+public record SessionReport(
+        Integer score,
+
         @Column(columnDefinition = "TEXT")
-        String transcript,
+        String summary,
+
+        Integer duration,
 
         @JdbcTypeCode(SqlTypes.JSON)
         @Column(columnDefinition = "JSONB")
-        List<VideoWord> words,
+        Pace pace,
 
         @JdbcTypeCode(SqlTypes.JSON)
         @Column(columnDefinition = "JSONB")
-        List<Integer> fillers,
+        List<Integer> gaze,
 
-        @Column(columnDefinition = "TEXT")
-        String guide,
-
-        @Column(columnDefinition = "TEXT")
-        String improvedAnswer
+        @JdbcTypeCode(SqlTypes.JSON)
+        @Column(columnDefinition = "JSONB")
+        List<Filler> fillers
 ) {
 }

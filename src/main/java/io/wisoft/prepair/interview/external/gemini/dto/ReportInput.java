@@ -1,10 +1,9 @@
 package io.wisoft.prepair.interview.external.gemini.dto;
 
 
-public record VideoAnalysisInput(
+public record ReportInput(
         String question,
         String transcript,
-        String guide,
         GeminiFile video
 ) {
 }

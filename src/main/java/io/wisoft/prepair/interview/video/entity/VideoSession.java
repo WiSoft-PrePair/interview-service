@@ -1,5 +1,6 @@
 package io.wisoft.prepair.interview.video.entity;
 
+import io.wisoft.prepair.interview.video.entity.vo.SessionReport;
 import io.wisoft.prepair.interview.video.entity.enums.VideoReportStatus;
 import io.wisoft.prepair.interview.video.entity.enums.VideoSessionStatus;
 import io.wisoft.prepair.interview.common.support.BaseTimeEntity;
@@ -56,7 +57,7 @@ public class VideoSession extends BaseTimeEntity {
     private VideoReportStatus reportStatus = VideoReportStatus.NONE;
 
     @Embedded
-    private VideoReport report;
+    private SessionReport report;
 
     public VideoSession(UUID memberId, int setNo, int dailySeq, LocalDate assignedDate) {
         this.memberId = memberId;
@@ -65,7 +66,7 @@ public class VideoSession extends BaseTimeEntity {
         this.assignedDate = assignedDate;
     }
 
-    public void completeReport(VideoReport report) {
+    public void completeReport(SessionReport report) {
         this.report = report;
         this.reportStatus = VideoReportStatus.DONE;
     }

@@ -9,6 +9,7 @@ import io.wisoft.prepair.interview.external.gemini.dto.GeneratedReport;
 import io.wisoft.prepair.interview.external.gemini.dto.ReportInput;
 import io.wisoft.prepair.interview.external.storage.S3Keys;
 import io.wisoft.prepair.interview.external.storage.S3Reader;
+import io.wisoft.prepair.interview.video.dto.AggregatedAnswers;
 import io.wisoft.prepair.interview.video.entity.VideoAnswer;
 import io.wisoft.prepair.interview.video.entity.VideoQuestion;
 import io.wisoft.prepair.interview.video.entity.vo.SessionReport;
@@ -31,6 +32,7 @@ public class SessionReporter {
     private final S3Reader s3Reader;
     private final VideoReader videoReader;
     private final VideoWriter videoWriter;
+    private final AnswerAggregator answerAggregator;
 
     private final GeminiFileClient fileClient;
     private final GeminiVideoClient videoClient;
@@ -55,8 +57,19 @@ public class SessionReporter {
             // 04. 리포트 생성 | Gemini 1회 호출로 시선·점수·총평 생성
             GeneratedReport report = videoClient.generate(inputs);
 
-            // 05. 결과 저장 | 리포트를 세션에 저장하고 GENERATING → DONE 처리
-            SessionReport sessionReport = new SessionReport(report.score(), report.summary(), report.gaze());
+            // 05. 지표 계산 | 답변을 한 시간축으로 이어 면접 시간·말 속도·군말 계산
+            AggregatedAnswers aggregated = answerAggregator.aggregate(answers);
+
+            // 06. 결과 저장 | 리포트·지표를 세션에 저장하고 GENERATING → DONE 처리
+            SessionReport sessionReport = new SessionReport(
+                    report.score(),
+                    report.summary(),
+                    aggregated.duration(),
+                    aggregated.pace(),
+                    report.gaze(),
+                    aggregated.fillers()
+            );
+
             videoWriter.completeReport(sessionId, sessionReport);
 
         } catch (Exception e) {

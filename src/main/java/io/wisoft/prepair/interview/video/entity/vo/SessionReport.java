@@ -14,8 +14,18 @@ public record SessionReport(
         @Column(columnDefinition = "TEXT")
         String summary,
 
+        Integer duration,
+
         @JdbcTypeCode(SqlTypes.JSON)
         @Column(columnDefinition = "JSONB")
-        List<Integer> gaze
+        Pace pace,
+
+        @JdbcTypeCode(SqlTypes.JSON)
+        @Column(columnDefinition = "JSONB")
+        List<Integer> gaze,
+
+        @JdbcTypeCode(SqlTypes.JSON)
+        @Column(columnDefinition = "JSONB")
+        List<Filler> fillers
 ) {
 }

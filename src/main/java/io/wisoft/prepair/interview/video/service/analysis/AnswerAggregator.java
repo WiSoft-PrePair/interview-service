@@ -38,22 +38,22 @@ public class AnswerAggregator {
                 .map(VideoAnswer::getReview)
                 .toList();
 
-        // 02. 답변 시작 시각 | 앞 답변 길이를 누적해 면접 전체 기준 시작 시각을 답변 번호와 함께 계산
-        List<AnswerStart> answerStarts = toAnswerStarts(sorted);
+        // 02. 답변 시작 시각 | 앞 답변 길이를 누적해 면접 전체 기준 시작 시각 계산, 계산용이라 소수 유지
+        List<Double> offsets = toOffsets(reviews);
 
         // 03. 시간축 잇기 | 답변마다 시작 시각만큼 단어 시각을 뒤로 미룸
-        List<AnswerWord> words = toTimeline(reviews, answerStarts);
+        List<AnswerWord> words = toTimeline(reviews, offsets);
 
         // 04. 면접 시간 | 이어 붙인 시간축에서 마지막 단어가 끝난 시각
         double duration = words.isEmpty()
                 ? 0
                 : words.getLast().end();
 
-        // 05. 말 속도 | 전체 평균과 5초마다 앞뒤 10초 창의 음절/분
+        // 05. 말 속도 | 전체 평균과 5초마다 앞뒤 10초 창의 음절/분, 답변 경계는 저장용으로 초 단위 반올림
         Pace pace = new Pace(
                 averagePace(words, duration),
                 paceOverTime(words, duration),
-                answerStarts
+                toAnswerStarts(sorted, offsets)
         );
 
         // 06. 군말 | 모든 답변의 군말을 부호 떼고 세어 많은 순 3개
@@ -62,28 +62,37 @@ public class AnswerAggregator {
         return new AggregatedAnswers((int) Math.round(duration), pace, fillers);
     }
 
-    private List<AnswerStart> toAnswerStarts(List<VideoAnswer> answers) {
-        List<AnswerStart> starts = new ArrayList<>();
+    private List<Double> toOffsets(List<AnswerReview> reviews) {
+        List<Double> offsets = new ArrayList<>();
         double offset = 0;
 
-        for (VideoAnswer answer : answers) {
-            starts.add(
-                    new AnswerStart(answer.getSeq(), (int) Math.round(offset))
-            );
+        for (AnswerReview review : reviews) {
+            offsets.add(offset);
 
-            List<AnswerWord> words = answer.getReview().words();
+            List<AnswerWord> words = review.words();
             offset += words.isEmpty()
                     ? 0
                     : words.getLast().end();
         }
+        return offsets;
+    }
+
+    private List<AnswerStart> toAnswerStarts(List<VideoAnswer> answers, List<Double> offsets) {
+        List<AnswerStart> starts = new ArrayList<>();
+
+        for (int i = 0; i < answers.size(); i++) {
+            starts.add(
+                    new AnswerStart(answers.get(i).getSeq(), (int) Math.round(offsets.get(i)))
+            );
+        }
         return starts;
     }
 
-    private List<AnswerWord> toTimeline(List<AnswerReview> reviews, List<AnswerStart> answerStarts) {
+    private List<AnswerWord> toTimeline(List<AnswerReview> reviews, List<Double> offsets) {
         List<AnswerWord> words = new ArrayList<>();
 
         for (int i = 0; i < reviews.size(); i++) {
-            double offset = answerStarts.get(i).start();
+            double offset = offsets.get(i);
 
             for (AnswerWord word : reviews.get(i).words()) {
                 words.add(

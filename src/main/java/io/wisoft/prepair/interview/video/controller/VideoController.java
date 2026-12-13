@@ -82,4 +82,14 @@ public class VideoController {
         ApiResponse<VideoCloseResponse> response = ApiResponse.of(data, "화상 면접을 종료했습니다.");
         return ResponseEntity.ok(response);
     }
+
+    @GetMapping("/{sessionId}/report")
+    public ResponseEntity<ApiResponse<VideoReportResponse>> getReport(
+            @RequestHeader("X-User-Id") UUID memberId,
+            @PathVariable UUID sessionId
+    ) {
+        VideoReportResponse data = videoService.getReport(memberId, sessionId);
+        ApiResponse<VideoReportResponse> response = ApiResponse.of(data, "화상 면접 리포트를 조회했습니다.");
+        return ResponseEntity.ok(response);
+    }
 }

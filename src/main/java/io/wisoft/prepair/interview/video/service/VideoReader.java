@@ -5,6 +5,7 @@ import io.wisoft.prepair.interview.common.exception.ErrorCode;
 import io.wisoft.prepair.interview.video.entity.VideoAnswer;
 import io.wisoft.prepair.interview.video.entity.VideoQuestion;
 import io.wisoft.prepair.interview.video.entity.VideoSession;
+import io.wisoft.prepair.interview.video.entity.enums.VideoReportStatus;
 import io.wisoft.prepair.interview.video.entity.enums.VideoSessionStatus;
 import io.wisoft.prepair.interview.video.repository.VideoAnswerRepository;
 import io.wisoft.prepair.interview.video.repository.VideoQuestionRepository;
@@ -48,6 +49,16 @@ public class VideoReader {
 
         if (session.getSessionStatus() != VideoSessionStatus.IN_PROGRESS) {
             throw new BusinessException(ErrorCode.VIDEO_SESSION_CLOSED);
+        }
+
+        return session;
+    }
+
+    public VideoSession getDoneReportSession(UUID sessionId, UUID memberId) {
+        VideoSession session = getSession(sessionId, memberId);
+
+        if (session.getReportStatus() != VideoReportStatus.DONE) {
+            throw new BusinessException(ErrorCode.VIDEO_REPORT_NOT_READY);
         }
 
         return session;

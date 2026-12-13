@@ -29,6 +29,7 @@ public enum ErrorCode {
     // 화상 면접 세션 | 시작·종료와 하루 한도
     VIDEO_SESSION_NOT_FOUND(HttpStatus.NOT_FOUND, "면접 세션을 찾을 수 없습니다."),
     VIDEO_SESSION_CLOSED(HttpStatus.CONFLICT, "이미 종료된 면접입니다."),
+    VIDEO_REPORT_NOT_READY(HttpStatus.CONFLICT, "리포트가 아직 준비되지 않았습니다."),
     VIDEO_DAILY_LIMIT_EXCEEDED(HttpStatus.CONFLICT, "오늘 볼 수 있는 화상 면접을 모두 사용했습니다."),
     VIDEO_ASSIGN_CONFLICT(HttpStatus.CONFLICT, "요청이 겹쳤습니다. 잠시 후 다시 시도해 주세요."),
     VIDEO_SET_NOT_FOUND(HttpStatus.NOT_FOUND, "질문 세트를 찾을 수 없습니다."),

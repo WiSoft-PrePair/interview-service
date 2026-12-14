@@ -11,6 +11,10 @@ public record VideoAnswerResponse(
         VideoAnswerStatus status
 ) {
     public static VideoAnswerResponse from(VideoAnswer answer) {
-        return new VideoAnswerResponse(answer.getId(), answer.getSeq(), answer.getStatus());
+        return new VideoAnswerResponse(
+                answer.getId(),
+                answer.getSeq(),
+                answer.getStatus()
+        );
     }
 }

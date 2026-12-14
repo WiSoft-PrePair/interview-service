@@ -5,7 +5,7 @@ import io.wisoft.prepair.interview.video.dto.request.VideoCursorRequest;
 import io.wisoft.prepair.interview.video.dto.response.VideoSessionPreview;
 import io.wisoft.prepair.interview.video.service.progress.VideoAssigner;
 import io.wisoft.prepair.interview.video.dto.response.ReviewedAnswer;
-import io.wisoft.prepair.interview.video.dto.response.VideoQuota;
+import io.wisoft.prepair.interview.video.dto.response.VideoQuotaResponse;
 import io.wisoft.prepair.interview.video.dto.response.VideoReportResponse;
 import io.wisoft.prepair.interview.video.entity.VideoAnswer;
 import io.wisoft.prepair.interview.video.entity.VideoQuestion;
@@ -30,9 +30,9 @@ public class VideoService {
 
     private final VideoReader videoReader;
 
-    public VideoQuota getQuota(UUID memberId) {
+    public VideoQuotaResponse getQuota(UUID memberId) {
         int used = videoReader.countToday(memberId, LocalDate.now());
-        return VideoQuota.of(used, VideoAssigner.DAILY_LIMIT, VideoAssigner.DAILY_LIMIT - used);
+        return VideoQuotaResponse.of(used, VideoAssigner.DAILY_LIMIT, VideoAssigner.DAILY_LIMIT - used);
     }
 
     public CursorResponse<VideoSessionPreview> getSessions(UUID memberId, VideoCursorRequest request) {

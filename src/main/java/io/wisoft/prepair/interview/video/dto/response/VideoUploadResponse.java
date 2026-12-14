@@ -5,6 +5,9 @@ public record VideoUploadResponse(
         String videoUrl
 ) {
     public static VideoUploadResponse of(String audioUrl, String videoUrl) {
-        return new VideoUploadResponse(audioUrl, videoUrl);
+        return new VideoUploadResponse(
+                audioUrl,
+                videoUrl
+        );
     }
 }

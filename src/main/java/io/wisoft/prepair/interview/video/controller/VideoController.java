@@ -11,7 +11,6 @@ import io.wisoft.prepair.interview.video.dto.request.VideoCursorRequest;
 import io.wisoft.prepair.interview.video.dto.request.VideoAssignRequest;
 import io.wisoft.prepair.interview.video.dto.request.VideoUploadRequest;
 import io.wisoft.prepair.interview.video.dto.response.*;
-import io.wisoft.prepair.interview.video.service.*;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
@@ -54,11 +53,11 @@ public class VideoController {
     }
 
     @GetMapping("/quota")
-    public ResponseEntity<ApiResponse<VideoQuota>> getQuota(
+    public ResponseEntity<ApiResponse<VideoQuotaResponse>> getQuota(
             @RequestHeader("X-User-Id") UUID memberId
     ) {
-        VideoQuota data = videoService.getQuota(memberId);
-        ApiResponse<VideoQuota> response = ApiResponse.of(data, "오늘 남은 횟수를 조회했습니다.");
+        VideoQuotaResponse data = videoService.getQuota(memberId);
+        ApiResponse<VideoQuotaResponse> response = ApiResponse.of(data, "오늘 남은 횟수를 조회했습니다.");
         return ResponseEntity.ok(response);
     }
 

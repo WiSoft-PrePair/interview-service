@@ -4,7 +4,7 @@ import io.wisoft.prepair.interview.common.response.CursorResponse;
 import io.wisoft.prepair.interview.video.dto.request.VideoCursorRequest;
 import io.wisoft.prepair.interview.video.dto.response.VideoSessionPreview;
 import io.wisoft.prepair.interview.video.service.progress.VideoAssigner;
-import io.wisoft.prepair.interview.video.dto.response.ReviewedAnswer;
+import io.wisoft.prepair.interview.video.dto.response.VideoReportResponse.ReviewedQuestion;
 import io.wisoft.prepair.interview.video.dto.response.VideoQuotaResponse;
 import io.wisoft.prepair.interview.video.dto.response.VideoReportResponse;
 import io.wisoft.prepair.interview.video.entity.VideoAnswer;
@@ -64,18 +64,18 @@ public class VideoService {
         // 01. 세션 확인 | 남의 면접이거나 리포트가 완성(DONE)되지 않았으면 조회 불가
         VideoSession session = videoReader.getDoneReportSession(sessionId, memberId);
 
-        // 02. 답변·질문 조회 | 리뷰가 끝난(DONE) 답변과 세트 질문
-        List<VideoAnswer> answers = videoReader.getDoneAnswers(sessionId);
+        // 02. 답변·질문 조회 | 세트 질문과 리뷰가 끝난(DONE) 답변
         List<VideoQuestion> questions = videoReader.getQuestions(session.getSetNo());
+        List<VideoAnswer> answers = videoReader.getDoneAnswers(sessionId);
 
-        // 03. 답변 조립 | 답변 번호로 질문 문장을 찾아 붙임
-        Map<Integer, String> questionBySeq = questions.stream()
-                .collect(Collectors.toMap(VideoQuestion::getSeq, VideoQuestion::getQuestion));
+        // 03. 질문별 조립 | 세트 질문마다 같은 번호의 답변을 붙이고, 답하지 않은 질문은 질문만 담음
+        Map<Integer, VideoAnswer> answerBySeq = answers.stream()
+                .collect(Collectors.toMap(VideoAnswer::getSeq, answer -> answer));
 
-        List<ReviewedAnswer> reviewedAnswers = answers.stream()
-                .map(answer -> ReviewedAnswer.of(answer, questionBySeq.get(answer.getSeq())))
+        List<ReviewedQuestion> reviewedQuestions = questions.stream()
+                .map(question -> ReviewedQuestion.of(question, answerBySeq.get(question.getSeq())))
                 .toList();
 
-        return VideoReportResponse.of(session.getReport(), reviewedAnswers);
+        return VideoReportResponse.of(session.getReport(), reviewedQuestions);
     }
 }

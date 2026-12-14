@@ -6,6 +6,8 @@ import io.wisoft.prepair.interview.video.service.progress.VideoSubmitter;
 import io.wisoft.prepair.interview.video.service.progress.VideoCloser;
 import io.wisoft.prepair.interview.video.service.VideoService;
 import io.wisoft.prepair.interview.common.response.ApiResponse;
+import io.wisoft.prepair.interview.common.response.CursorResponse;
+import io.wisoft.prepair.interview.video.dto.request.VideoCursorRequest;
 import io.wisoft.prepair.interview.video.dto.request.VideoAssignRequest;
 import io.wisoft.prepair.interview.video.dto.request.VideoUploadRequest;
 import io.wisoft.prepair.interview.video.dto.response.*;
@@ -39,6 +41,16 @@ public class VideoController {
         VideoAssignResponse data = videoAssigner.assignQuestion(memberId, request.setNo());
         ApiResponse<VideoAssignResponse> response = ApiResponse.of(data, "화상 면접을 시작했습니다.");
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
+    }
+
+    @GetMapping
+    public ResponseEntity<ApiResponse<CursorResponse<VideoSessionPreview>>> getSessions(
+            @RequestHeader("X-User-Id") UUID memberId,
+            @Valid @ModelAttribute VideoCursorRequest request
+    ) {
+        CursorResponse<VideoSessionPreview> data = videoService.getSessions(memberId, request);
+        ApiResponse<CursorResponse<VideoSessionPreview>> response = ApiResponse.of(data, "화상 면접 목록을 조회했습니다.");
+        return ResponseEntity.ok(response);
     }
 
     @GetMapping("/quota")

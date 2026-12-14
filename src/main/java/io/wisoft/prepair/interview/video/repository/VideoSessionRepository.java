@@ -4,6 +4,8 @@ import io.wisoft.prepair.interview.video.entity.VideoSession;
 import io.wisoft.prepair.interview.video.entity.enums.VideoReportStatus;
 import io.wisoft.prepair.interview.video.entity.enums.VideoSessionStatus;
 import jakarta.persistence.LockModeType;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Slice;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Modifying;
@@ -27,6 +29,22 @@ public interface VideoSessionRepository extends JpaRepository<VideoSession, UUID
             """)
     int countToday(@Param("memberId") UUID memberId,
                    @Param("today") LocalDate today);
+
+    // 면접 목록 | 끝낸 면접 중 리포트 대상만, 세트 선택, 커서 이전, 최신순
+    @Query("""
+            SELECT s
+            FROM VideoSession s
+            WHERE s.memberId = :memberId
+                AND s.sessionStatus = io.wisoft.prepair.interview.video.entity.enums.VideoSessionStatus.DONE
+                AND s.reportStatus <> io.wisoft.prepair.interview.video.entity.enums.VideoReportStatus.NONE
+                AND s.setNo = COALESCE(:setNo, s.setNo)
+                AND (CAST(:cursor AS Instant) IS NULL OR s.createdAt < :cursor)
+            ORDER BY s.createdAt DESC
+            """)
+    Slice<VideoSession> findHistory(@Param("memberId") UUID memberId,
+                                    @Param("setNo") Integer setNo,
+                                    @Param("cursor") Instant cursor,
+                                    Pageable pageable);
 
     // 내 세션 | 세션 ID와 회원이 모두 맞는 세션
     @Query("""

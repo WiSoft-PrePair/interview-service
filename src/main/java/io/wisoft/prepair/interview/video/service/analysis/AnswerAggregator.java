@@ -22,7 +22,7 @@ public class AnswerAggregator {
 
     private static final int WINDOW_SECONDS = 10;
     private static final int STEP_SECONDS = 5;
-    private static final int FILLER_LIMIT = 3;
+    private static final int FILLER_LIMIT = 4;
 
     private static final Pattern HANGUL = Pattern.compile("[가-힣]");
     private static final Pattern FOREIGN = Pattern.compile("[A-Za-z0-9]+");
@@ -56,7 +56,7 @@ public class AnswerAggregator {
                 toAnswerStarts(sorted, offsets)
         );
 
-        // 06. 군말 | 모든 답변의 군말을 부호 떼고 세어 많은 순 3개
+        // 06. 군말 | 모든 답변의 군말을 부호 떼고 세어 많은 순 4개
         List<Filler> fillers = toFillers(reviews);
 
         return new AggregatedAnswers((int) Math.round(duration), pace, fillers);

@@ -28,7 +28,8 @@ public class FeedbackConverter {
                 feedback.summary().strip(),
                 findHighlights(answer, feedback.comments()),
                 feedback.guide().strip(),
-                cleanFollowUps(feedback.followUps())
+                cleanFollowUps(feedback.followUps()),
+                feedback.score()
         );
     }
 

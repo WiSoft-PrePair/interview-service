@@ -26,9 +26,12 @@ public class FeedbackParser {
             throw new BusinessException(ErrorCode.OPENAI_INVALID_RESPONSE, e);
         }
 
-        // 02. 검증 | summary·guide가 없으면 실패
+        // 02. 검증 | summary·guide가 없거나 점수가 1~100이 아니면 실패
         boolean invalid = !StringUtils.hasText(feedback.summary())
-                || !StringUtils.hasText(feedback.guide());
+                || !StringUtils.hasText(feedback.guide())
+                || feedback.score() == null
+                || feedback.score() < 1
+                || feedback.score() > 100;
 
         if (invalid) {
             log.warn("OpenAI 피드백 응답 검증 실패: feedback={}", feedback);

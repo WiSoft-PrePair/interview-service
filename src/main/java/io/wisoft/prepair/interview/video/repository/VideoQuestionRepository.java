@@ -20,6 +20,14 @@ public interface VideoQuestionRepository extends JpaRepository<VideoQuestion, UU
             """)
     List<VideoQuestion> findSet(@Param("setNo") int setNo);
 
+    // 세트별 첫 질문 | 모든 세트의 1번 질문
+    @Query("""
+            SELECT q
+            FROM VideoQuestion q
+            WHERE q.seq = 1
+            """)
+    List<VideoQuestion> findFirstInSets();
+
     // 세트 질문 하나 | 세트 번호와 순번이 같은 질문
     @Query("""
             SELECT q

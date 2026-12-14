@@ -11,8 +11,11 @@ import io.wisoft.prepair.interview.video.repository.VideoAnswerRepository;
 import io.wisoft.prepair.interview.video.repository.VideoQuestionRepository;
 import io.wisoft.prepair.interview.video.repository.VideoSessionRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Slice;
 import org.springframework.stereotype.Component;
 
+import java.time.Instant;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.UUID;
@@ -44,6 +47,10 @@ public class VideoReader {
                 .orElseThrow(() -> new BusinessException(ErrorCode.VIDEO_SESSION_NOT_FOUND));
     }
 
+    public Slice<VideoSession> getSessions(UUID memberId, Integer setNo, Instant cursor, Pageable pageable) {
+        return sessionRepository.findHistory(memberId, setNo, cursor, pageable);
+    }
+
     public VideoSession getActiveSession(UUID sessionId, UUID memberId) {
         VideoSession session = getSession(sessionId, memberId);
 
@@ -67,6 +74,10 @@ public class VideoReader {
     public VideoAnswer getAnswer(UUID answerId) {
         return answerRepository.findWithSession(answerId)
                 .orElseThrow(() -> new BusinessException(ErrorCode.VIDEO_ANSWER_NOT_FOUND));
+    }
+
+    public List<VideoQuestion> getFirstQuestions() {
+        return questionRepository.findFirstInSets();
     }
 
     public VideoQuestion getQuestion(int setNo, int seq) {

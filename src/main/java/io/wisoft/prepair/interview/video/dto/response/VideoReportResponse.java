@@ -1,5 +1,7 @@
 package io.wisoft.prepair.interview.video.dto.response;
 
+import io.wisoft.prepair.interview.video.entity.VideoAnswer;
+import io.wisoft.prepair.interview.video.entity.VideoQuestion;
 import io.wisoft.prepair.interview.video.entity.vo.Filler;
 import io.wisoft.prepair.interview.video.entity.vo.Pace;
 import io.wisoft.prepair.interview.video.entity.vo.SessionReport;
@@ -13,9 +15,9 @@ public record VideoReportResponse(
         List<Integer> gaze,
         List<Filler> fillers,
         String summary,
-        List<ReviewedAnswer> answers
+        List<ReviewedQuestion> answers
 ) {
-    public static VideoReportResponse of(SessionReport report, List<ReviewedAnswer> answers) {
+    public static VideoReportResponse of(SessionReport report, List<ReviewedQuestion> answers) {
         return new VideoReportResponse(
                 report.score(),
                 report.duration(),
@@ -25,5 +27,30 @@ public record VideoReportResponse(
                 report.summary(),
                 answers
         );
+    }
+
+    public record ReviewedQuestion(
+            int seq,
+            String question,
+            String transcript,
+            String improvedAnswer
+    ) {
+        public static ReviewedQuestion of(VideoQuestion question, VideoAnswer answer) {
+            if (answer == null) {
+                return new ReviewedQuestion(
+                        question.getSeq(),
+                        question.getQuestion(),
+                        null,
+                        null
+                );
+            }
+
+            return new ReviewedQuestion(
+                    question.getSeq(),
+                    question.getQuestion(),
+                    answer.getReview().transcript(),
+                    answer.getReview().improvedAnswer()
+            );
+        }
     }
 }

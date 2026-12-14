@@ -5,7 +5,7 @@ import io.wisoft.prepair.interview.video.service.VideoWriter;
 import io.wisoft.prepair.interview.common.exception.BusinessException;
 import io.wisoft.prepair.interview.common.exception.ErrorCode;
 import io.wisoft.prepair.interview.video.dto.response.VideoAssignResponse;
-import io.wisoft.prepair.interview.video.dto.response.VideoQuestionInfo;
+import io.wisoft.prepair.interview.video.dto.response.VideoAssignResponse.AssignedQuestion;
 import io.wisoft.prepair.interview.video.entity.VideoQuestion;
 import io.wisoft.prepair.interview.video.entity.VideoSession;
 import lombok.RequiredArgsConstructor;
@@ -41,8 +41,8 @@ public class VideoAssigner {
         VideoSession session = videoWriter.saveSession(memberId, setNo, todayCount + 1, today);
 
         // 04. 응답 | 질문마다 음성 주소를 담아 반환
-        List<VideoQuestionInfo> result = questions.stream()
-                .map(question -> VideoQuestionInfo.of(question, audioUrl(question)))
+        List<AssignedQuestion> result = questions.stream()
+                .map(question -> AssignedQuestion.of(question, audioUrl(question)))
                 .toList();
 
         return VideoAssignResponse.of(session, result);

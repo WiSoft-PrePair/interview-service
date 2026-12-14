@@ -21,6 +21,8 @@ public record Feedback(
 
         @JdbcTypeCode(SqlTypes.JSON)
         @Column(nullable = false, columnDefinition = "JSONB")
-        List<String> followUps
+        List<String> followUps,
+
+        Integer score
 ) {
 }

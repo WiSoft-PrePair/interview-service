@@ -12,6 +12,10 @@ public record VideoCloseResponse(
         VideoReportStatus reportStatus
 ) {
     public static VideoCloseResponse of(VideoSession session) {
-        return new VideoCloseResponse(session.getId(), session.getSessionStatus(), session.getReportStatus());
+        return new VideoCloseResponse(
+                session.getId(),
+                session.getSessionStatus(),
+                session.getReportStatus()
+        );
     }
 }

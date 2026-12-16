@@ -23,8 +23,8 @@ public class VideoUploader {
     private final S3UrlSigner urlSigner;
 
     public VideoUploadResponse issueUploadUrl(UUID memberId, UUID sessionId, int seq, String audioType, String videoType) {
-        // 01. 세션 확인 | 남의 면접이나 종료된 면접에는 업로드 불가
-        videoReader.getActiveSession(sessionId, memberId);
+        // 01. 세션 검증 | 회원의 세션 소유권과 면접 진행 상태 확인
+        videoReader.validateActiveSession(memberId, sessionId);
 
         // 02. 형식 확인 | 분석 가능한 음성·영상 형식만 허용
         String audio = checkType(audioType, AUDIO_TYPES, ErrorCode.AUDIO_TYPE_NOT_ALLOWED);

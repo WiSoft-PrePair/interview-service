@@ -28,12 +28,13 @@ public class VideoReader {
     private final VideoSessionRepository sessionRepository;
     private final VideoAnswerRepository answerRepository;
 
-    public int countToday(UUID memberId, LocalDate today) {
-        return sessionRepository.countToday(memberId, today);
-    }
-
+    /** 질문
+     * 1. getQuestions : 세트에 포함된 질문 목록 조회
+     * 2. getQuestion : 세트와 순번으로 질문 조회
+     * 3. getFirstQuestions : 세트별 첫 질문 조회
+     */
     public List<VideoQuestion> getQuestions(int setNo) {
-        List<VideoQuestion> questions = questionRepository.findSet(setNo);
+        List<VideoQuestion> questions = questionRepository.findBySetNo(setNo);
 
         if (questions.isEmpty()) {
             throw new BusinessException(ErrorCode.VIDEO_SET_NOT_FOUND);
@@ -42,27 +43,65 @@ public class VideoReader {
         return questions;
     }
 
-    public VideoSession getSession(UUID sessionId, UUID memberId) {
-        return sessionRepository.findOwned(sessionId, memberId)
-                .orElseThrow(() -> new BusinessException(ErrorCode.VIDEO_SESSION_NOT_FOUND));
+    public VideoQuestion getQuestion(int setNo, int seq) {
+        return questionRepository.findBySetNoAndSeq(setNo, seq)
+                .orElseThrow(() -> new BusinessException(ErrorCode.VIDEO_QUESTION_NOT_FOUND));
+    }
+
+    public List<VideoQuestion> getFirstQuestions() {
+        return questionRepository.findFirstInSets();
+    }
+
+    /** 면접 세션
+     * 1. countSessionsByDate : 회원이 해당 날짜에 배정받은 세션 수 조회
+     * 2. getSessions : 회원의 면접 이력 조회
+     * 3. validateActiveSession : 세션 소유권과 진행 상태 검증
+     */
+    public int countSessionsByDate(UUID memberId, LocalDate date) {
+        return sessionRepository.countByDate(memberId, date);
     }
 
     public Slice<VideoSession> getSessions(UUID memberId, Integer setNo, Instant cursor, Pageable pageable) {
-        return sessionRepository.findHistory(memberId, setNo, cursor, pageable);
+        return sessionRepository.findCompletedSessions(memberId, setNo, cursor, pageable);
     }
 
-    public VideoSession getActiveSession(UUID sessionId, UUID memberId) {
-        VideoSession session = getSession(sessionId, memberId);
+    public void validateActiveSession(UUID memberId, UUID sessionId) {
+        VideoSession session = getOwnedSession(memberId, sessionId);
 
         if (session.getSessionStatus() != VideoSessionStatus.IN_PROGRESS) {
             throw new BusinessException(ErrorCode.VIDEO_SESSION_CLOSED);
         }
-
-        return session;
     }
 
-    public VideoSession getDoneReportSession(UUID sessionId, UUID memberId) {
-        VideoSession session = getSession(sessionId, memberId);
+    /** 답변
+     * 1. getAnswer : 세션 정보와 함께 답변 조회
+     * 2. getReviewedAnswers : 평가가 완료된 답변을 질문 순서대로 조회
+     */
+    public VideoAnswer getAnswer(UUID answerId) {
+        return answerRepository.findWithSession(answerId)
+                .orElseThrow(() -> new BusinessException(ErrorCode.VIDEO_ANSWER_NOT_FOUND));
+    }
+
+    public List<VideoAnswer> getReviewedAnswers(UUID sessionId) {
+        List<VideoAnswer> answers = answerRepository.findReviewedAnswers(sessionId);
+
+        if (answers.isEmpty()) {
+            throw new BusinessException(ErrorCode.VIDEO_ANSWER_NOT_FOUND);
+        }
+
+        return answers;
+    }
+
+    /** 리포트
+     * 1. getReportTargetIds : 리포트 생성 대상 세션 ID 조회
+     * 2. getReportReadySession : 회원의 면접 세션 조회 및 리포트 생성 완료 여부 검증
+     */
+    public List<UUID> getReportTargetIds() {
+        return sessionRepository.findReportTargetIds();
+    }
+
+    public VideoSession getReportReadySession(UUID memberId, UUID sessionId) {
+        VideoSession session = getOwnedSession(memberId, sessionId);
 
         if (session.getReportStatus() != VideoReportStatus.DONE) {
             throw new BusinessException(ErrorCode.VIDEO_REPORT_NOT_READY);
@@ -71,31 +110,11 @@ public class VideoReader {
         return session;
     }
 
-    public VideoAnswer getAnswer(UUID answerId) {
-        return answerRepository.findWithSession(answerId)
-                .orElseThrow(() -> new BusinessException(ErrorCode.VIDEO_ANSWER_NOT_FOUND));
-    }
-
-    public List<VideoQuestion> getFirstQuestions() {
-        return questionRepository.findFirstInSets();
-    }
-
-    public VideoQuestion getQuestion(int setNo, int seq) {
-        return questionRepository.findInSet(setNo, seq)
-                .orElseThrow(() -> new BusinessException(ErrorCode.VIDEO_QUESTION_NOT_FOUND));
-    }
-
-    public List<UUID> getReportTargetIds() {
-        return sessionRepository.getReportTargetIds();
-    }
-
-    public List<VideoAnswer> getDoneAnswers(UUID sessionId) {
-        List<VideoAnswer> answers = answerRepository.findDone(sessionId);
-
-        if (answers.isEmpty()) {
-            throw new BusinessException(ErrorCode.VIDEO_ANSWER_NOT_FOUND);
-        }
-
-        return answers;
+    /** 공통 조회
+     * 1. getOwnedSession : 회원 소유의 세션 조회
+     */
+    private VideoSession getOwnedSession(UUID memberId, UUID sessionId) {
+        return sessionRepository.findOwned(memberId, sessionId)
+                .orElseThrow(() -> new BusinessException(ErrorCode.VIDEO_SESSION_NOT_FOUND));
     }
 }

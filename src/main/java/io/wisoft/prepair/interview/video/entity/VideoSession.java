@@ -70,4 +70,11 @@ public class VideoSession extends BaseTimeEntity {
         this.report = report;
         this.reportStatus = VideoReportStatus.DONE;
     }
+
+    public void close(boolean hasAnswer) {
+        this.sessionStatus = VideoSessionStatus.DONE;
+        this.reportStatus = hasAnswer
+                ? VideoReportStatus.PENDING
+                : VideoReportStatus.NONE;
+    }
 }

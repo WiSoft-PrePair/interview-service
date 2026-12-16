@@ -10,10 +10,13 @@ import io.wisoft.prepair.interview.external.storage.S3Reader;
 import io.wisoft.prepair.interview.video.dto.response.VideoAnswerResponse;
 import io.wisoft.prepair.interview.video.entity.VideoAnswer;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.core.task.TaskRejectedException;
 import org.springframework.stereotype.Component;
 
 import java.util.UUID;
 
+@Slf4j
 @Component
 @RequiredArgsConstructor
 public class VideoSubmitter {
@@ -35,8 +38,13 @@ public class VideoSubmitter {
         VideoAnswer answer = videoWriter.saveAnswer(sessionId, seq);
 
         // 04. 답변 리뷰 시작 | STT·질의응답 평가·군말 판별을 비동기로 수행
-        answerReviewer.review(answer.getId());
-
+        try {
+            answerReviewer.review(answer.getId());
+        } catch (TaskRejectedException e) {
+            log.error("[화상 면접] 답변 리뷰 제출 실패: sessionId={}, answerId={}", sessionId, answer.getId(), e);
+            videoWriter.failAnswer(answer.getId());
+            throw e;
+        }
         return VideoAnswerResponse.from(answer);
     }
 

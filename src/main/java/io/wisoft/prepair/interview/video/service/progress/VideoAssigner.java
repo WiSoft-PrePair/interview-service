@@ -49,7 +49,7 @@ public class VideoAssigner {
     }
 
     private int checkLimit(UUID memberId, LocalDate today) {
-        int todayCount = videoReader.countToday(memberId, today);
+        int todayCount = videoReader.countSessionsByDate(memberId, today);
 
         if (todayCount >= DAILY_LIMIT) {
             throw new BusinessException(ErrorCode.VIDEO_DAILY_LIMIT_EXCEEDED);

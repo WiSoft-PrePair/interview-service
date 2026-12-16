@@ -41,7 +41,7 @@ public class SessionReporter {
     public void report(UUID sessionId) {
         try {
             // 01. 답변 조회 | 리뷰가 끝난(DONE) 답변, 세트 질문 찾기
-            List<VideoAnswer> answers = videoReader.getDoneAnswers(sessionId);
+            List<VideoAnswer> answers = videoReader.getReviewedAnswers(sessionId);
             List<VideoQuestion> questions = videoReader.getQuestions(answers.getFirst().getVideoSession().getSetNo());
 
             // 02. 영상 업로드 | S3 영상을 Gemini Files API로 전달하고 처리 완료(ACTIVE)까지 대기

@@ -31,7 +31,7 @@ public class VideoService {
     private final VideoReader videoReader;
 
     public VideoQuotaResponse getQuota(UUID memberId) {
-        int used = videoReader.countToday(memberId, LocalDate.now());
+        int used = videoReader.countSessionsByDate(memberId, LocalDate.now());
         return VideoQuotaResponse.of(used, VideoAssigner.DAILY_LIMIT, VideoAssigner.DAILY_LIMIT - used);
     }
 
@@ -61,12 +61,12 @@ public class VideoService {
     }
 
     public VideoReportResponse getReport(UUID memberId, UUID sessionId) {
-        // 01. 세션 확인 | 남의 면접이거나 리포트가 완성(DONE)되지 않았으면 조회 불가
-        VideoSession session = videoReader.getDoneReportSession(sessionId, memberId);
+        // 01. 세션 검증 | 회원의 세션 소유권과 리포트 생성 완료 여부 확인
+        VideoSession session = videoReader.getReportReadySession(memberId, sessionId);
 
         // 02. 답변·질문 조회 | 세트 질문과 리뷰가 끝난(DONE) 답변
         List<VideoQuestion> questions = videoReader.getQuestions(session.getSetNo());
-        List<VideoAnswer> answers = videoReader.getDoneAnswers(sessionId);
+        List<VideoAnswer> answers = videoReader.getReviewedAnswers(sessionId);
 
         // 03. 질문별 조립 | 세트 질문마다 같은 번호의 답변을 붙이고, 답하지 않은 질문은 질문만 담음
         Map<Integer, VideoAnswer> answerBySeq = answers.stream()

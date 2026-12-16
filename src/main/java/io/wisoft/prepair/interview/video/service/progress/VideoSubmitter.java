@@ -27,8 +27,8 @@ public class VideoSubmitter {
     private final S3Reader s3Reader;
 
     public VideoAnswerResponse submitAnswer(UUID memberId, UUID sessionId, int seq) {
-        // 01. 세션 확인 | 남의 면접이나 종료된 면접에는 제출 불가
-        videoReader.getActiveSession(sessionId, memberId);
+        // 01. 세션 검증 | 회원의 세션 소유권과 면접 진행 상태 확인
+        videoReader.validateActiveSession(memberId, sessionId);
 
         // 02. 업로드 확인 | 음성·영상을 모두 올린 답변만 허용
         checkUploaded(S3Keys.answerAudio(sessionId, seq), ErrorCode.AUDIO_NOT_UPLOADED);

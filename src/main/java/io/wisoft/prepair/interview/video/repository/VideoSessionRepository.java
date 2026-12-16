@@ -20,15 +20,15 @@ import java.util.UUID;
 
 public interface VideoSessionRepository extends JpaRepository<VideoSession, UUID> {
 
-    // 오늘 시작한 면접 수 | 회원이 오늘 배정받은 세션 개수
+    // 면접 횟수 | 회원이 지정한 날짜에 배정받은 세션 수 조회
     @Query("""
             SELECT COUNT(s)
             FROM VideoSession s
             WHERE s.memberId = :memberId
-                AND s.assignedDate = :today
+                AND s.assignedDate = :date
             """)
-    int countToday(@Param("memberId") UUID memberId,
-                   @Param("today") LocalDate today);
+    int countByDate(@Param("memberId") UUID memberId,
+                    @Param("date") LocalDate date);
 
     // 면접 목록 | 끝낸 면접 중 리포트 대상만, 세트 선택, 커서 이전, 최신순
     @Query("""
@@ -41,35 +41,20 @@ public interface VideoSessionRepository extends JpaRepository<VideoSession, UUID
                 AND (CAST(:cursor AS Instant) IS NULL OR s.createdAt < :cursor)
             ORDER BY s.createdAt DESC
             """)
-    Slice<VideoSession> findHistory(@Param("memberId") UUID memberId,
-                                    @Param("setNo") Integer setNo,
-                                    @Param("cursor") Instant cursor,
-                                    Pageable pageable);
+    Slice<VideoSession> findCompletedSessions(@Param("memberId") UUID memberId,
+                                              @Param("setNo") Integer setNo,
+                                              @Param("cursor") Instant cursor,
+                                              Pageable pageable);
 
-    // 내 세션 | 세션 ID와 회원이 모두 맞는 세션
+    // 내 세션 | 회원이 소유한 세션 조회
     @Query("""
             SELECT s
             FROM VideoSession s
             WHERE s.id = :sessionId
                 AND s.memberId = :memberId
             """)
-    Optional<VideoSession> findOwned(@Param("sessionId") UUID sessionId,
-                                     @Param("memberId") UUID memberId);
-
-    // 상태 변경 | 진행 중인 세션만 세션·리포트 상태를 바꿈
-    @Modifying
-    @Query("""
-            UPDATE VideoSession s
-            SET s.sessionStatus = :sessionStatus,
-                s.reportStatus = :reportStatus,
-                s.updatedAt = :now
-            WHERE s.id = :sessionId
-                AND s.sessionStatus = io.wisoft.prepair.interview.video.entity.enums.VideoSessionStatus.IN_PROGRESS
-            """)
-    int markStatus(@Param("sessionId") UUID sessionId,
-                   @Param("sessionStatus") VideoSessionStatus sessionStatus,
-                   @Param("reportStatus") VideoReportStatus reportStatus,
-                   @Param("now") Instant now);
+    Optional<VideoSession> findOwned(@Param("memberId") UUID memberId,
+                                     @Param("sessionId") UUID sessionId);
 
     // 리포트 대상 | 면접 종료(DONE) + 리포트 대기(PENDING) + 평가 중인 답변 없음, 오래된 순
     @Query("""
@@ -85,7 +70,7 @@ public interface VideoSessionRepository extends JpaRepository<VideoSession, UUID
                 )
             ORDER BY s.updatedAt
             """)
-    List<UUID> getReportTargetIds();
+    List<UUID> findReportTargetIds();
 
     // 리포트 상태 변경 | 현재 리포트 상태가 expected인 세션만
     @Modifying
@@ -109,4 +94,16 @@ public interface VideoSessionRepository extends JpaRepository<VideoSession, UUID
             WHERE s.id = :sessionId
             """)
     Optional<VideoSession> findForUpdate(@Param("sessionId") UUID sessionId);
+
+    // 내 세션 잠금 | 세션 소유권 확인 및 동시성 제어
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("""
+            SELECT s
+            FROM VideoSession s
+            WHERE s.id = :sessionId
+                AND s.memberId = :memberId
+            """)
+    Optional<VideoSession> findOwnedForUpdate(
+            @Param("memberId") UUID memberId,
+            @Param("sessionId") UUID sessionId);
 }

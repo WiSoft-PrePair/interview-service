@@ -28,16 +28,12 @@ public class VideoWriter {
     private final VideoSessionRepository sessionRepository;
     private final VideoAnswerRepository answerRepository;
 
-    public VideoSession saveSession(UUID memberId, int setNo, int dailySeq, LocalDate assignedDate) {
-        try {
-            return sessionRepository.saveAndFlush(
-                    new VideoSession(memberId, setNo, dailySeq, assignedDate)
-            );
-        } catch (DataIntegrityViolationException e) {
-            throw new BusinessException(ErrorCode.VIDEO_ASSIGN_CONFLICT, e);
-        }
-    }
-
+    /**
+     * 답변
+     * 1. saveAnswer : 진행 중인 면접에 답변을 평가 대기 상태로 저장
+     * 2. failAnswer : 답변 평가 상태를 FAILED로 변경
+     * 3. completeAnswer : 평가 결과를 저장하고 답변을 DONE으로 변경
+     */
     public VideoAnswer saveAnswer(UUID sessionId, int seq) {
         VideoSession session = lockSession(sessionId);
 
@@ -65,32 +61,44 @@ public class VideoWriter {
         answer.complete(review);
     }
 
-    public void closeSession(UUID sessionId) {
-        VideoSession session = lockSession(sessionId);
-
-        if (session.getSessionStatus() != VideoSessionStatus.IN_PROGRESS) {
-            return;
+    /**
+     * 면접 세션
+     * 1. saveSession : 배정된 질문 세트로 면접 세션 생성
+     * 2. closeSession : 진행 중인 면접을 종료하고 답변이 있으면 리포트를 PENDING으로 변경
+     */
+    public VideoSession saveSession(UUID memberId, int setNo, int dailySeq, LocalDate assignedDate) {
+        try {
+            return sessionRepository.saveAndFlush(
+                    new VideoSession(memberId, setNo, dailySeq, assignedDate)
+            );
+        } catch (DataIntegrityViolationException e) {
+            throw new BusinessException(ErrorCode.VIDEO_ASSIGN_CONFLICT, e);
         }
-
-        VideoReportStatus reportStatus = answerRepository.countInSession(sessionId) > 0
-                ? VideoReportStatus.PENDING
-                : VideoReportStatus.NONE;
-
-        sessionRepository.markStatus(
-                sessionId, VideoSessionStatus.DONE, reportStatus, Instant.now()
-        );
     }
 
+    public VideoSession closeSession(UUID memberId, UUID sessionId) {
+        VideoSession session = lockOwnedSession(memberId, sessionId);
+
+        if (session.getSessionStatus() != VideoSessionStatus.IN_PROGRESS) {
+            return session;
+        }
+
+        boolean hasAnswer = answerRepository.existsByVideoSessionId(sessionId);
+        session.close(hasAnswer);
+
+        return session;
+    }
+
+    /**
+     * 리포트
+     * 1. startReport : PENDING을 GENERATING으로 변경하고 성공 여부 반환
+     * 2. completeReport : 생성 중인 리포트의 결과를 저장하고 DONE으로 변경
+     * 3. failReport : 생성 중인 리포트를 FAILED로 변경
+     */
     public boolean startReport(UUID sessionId) {
         return sessionRepository.markReportStatus(
                 sessionId, VideoReportStatus.PENDING, VideoReportStatus.GENERATING, Instant.now()
         ) == 1;
-    }
-
-    public void failReport(UUID sessionId) {
-        sessionRepository.markReportStatus(
-                sessionId, VideoReportStatus.GENERATING, VideoReportStatus.FAILED, Instant.now()
-        );
     }
 
     public void completeReport(UUID sessionId, SessionReport report) {
@@ -103,8 +111,24 @@ public class VideoWriter {
         session.completeReport(report);
     }
 
+    public void failReport(UUID sessionId) {
+        sessionRepository.markReportStatus(
+                sessionId, VideoReportStatus.GENERATING, VideoReportStatus.FAILED, Instant.now()
+        );
+    }
+
+    /**
+     * 세션 잠금
+     * 1. lockSession : 세션을 조회하고 비관적 쓰기 락 획득
+     * 2. lockOwnedSession : 회원 소유의 세션만 조회하고 비관적 쓰기 락 획득
+     */
     private VideoSession lockSession(UUID sessionId) {
         return sessionRepository.findForUpdate(sessionId)
+                .orElseThrow(() -> new BusinessException(ErrorCode.VIDEO_SESSION_NOT_FOUND));
+    }
+
+    private VideoSession lockOwnedSession(UUID memberId, UUID sessionId) {
+        return sessionRepository.findOwnedForUpdate(memberId, sessionId)
                 .orElseThrow(() -> new BusinessException(ErrorCode.VIDEO_SESSION_NOT_FOUND));
     }
 }

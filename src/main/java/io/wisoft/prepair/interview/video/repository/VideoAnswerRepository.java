@@ -35,13 +35,8 @@ public interface VideoAnswerRepository extends JpaRepository<VideoAnswer, UUID> 
             """)
     Optional<VideoAnswer> findWithSession(@Param("answerId") UUID answerId);
 
-    // 세션 답변 수 | 세션에 제출된 답변
-    @Query("""  
-            SELECT COUNT(*)
-            FROM VideoAnswer a
-            WHERE a.videoSession.id = :sessionId
-            """)
-    int countInSession(@Param("sessionId") UUID sessionId);
+    // 답변 존재 여부 | 해당 세션에 제출된 답변 확인
+    boolean existsByVideoSessionId(UUID sessionId);
 
     // 완료 답변 | 세션의 DONE 답변을 세션과 함께, seq 순
     @Query("""
@@ -52,5 +47,5 @@ public interface VideoAnswerRepository extends JpaRepository<VideoAnswer, UUID> 
                 AND a.status = io.wisoft.prepair.interview.video.entity.enums.VideoAnswerStatus.DONE
             ORDER BY a.seq
             """)
-    List<VideoAnswer> findDone(@Param("sessionId") UUID sessionId);
+    List<VideoAnswer> findReviewedAnswers(@Param("sessionId") UUID sessionId);
 }

@@ -2,6 +2,7 @@ package io.wisoft.prepair.interview.common.exception;
 
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.core.task.TaskRejectedException;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.validation.FieldError;
@@ -123,6 +124,22 @@ public class GlobalExceptionHandler {
     public ResponseEntity<Void> handleDisconnected(AsyncRequestNotUsableException e) {
         log.debug("클라이언트 연결 종료");
         return null;
+    }
+
+    @ExceptionHandler(TaskRejectedException.class)
+    public ResponseEntity<ErrorResponse> handleTaskRejected(
+            TaskRejectedException e,
+            HttpServletRequest request
+    ) {
+        log.warn(
+                "비동기 작업 대기열 초과: method={}, uri={}",
+                request.getMethod(),
+                request.getRequestURI(),
+                e
+        );
+        return ResponseEntity
+                .status(ErrorCode.SERVER_BUSY.getHttpStatus())
+                .body(ErrorResponse.of(ErrorCode.SERVER_BUSY));
     }
 
     @ExceptionHandler(Exception.class)

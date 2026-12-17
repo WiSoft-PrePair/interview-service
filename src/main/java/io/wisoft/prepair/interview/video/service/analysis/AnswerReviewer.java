@@ -74,7 +74,7 @@ public class AnswerReviewer {
             videoWriter.completeAnswer(answerId, toReview(stt, feedback, fillers));
 
         } catch (Exception e) {
-            log.error("화상 답변 리뷰 실패: answerId={}", answerId, e);
+            log.error("[화상 면접] 답변 리뷰 실패: answerId={}", answerId, e);
             videoWriter.failAnswer(answerId);
         }
     }

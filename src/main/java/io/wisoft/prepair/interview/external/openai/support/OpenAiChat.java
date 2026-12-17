@@ -52,7 +52,7 @@ public class OpenAiChat {
             throw apiError(type, start, e);
 
         } catch (JacksonException e) {
-            log.warn("OpenAI 응답 변환 실패: type={}, durationMs={}",
+            log.warn("[OpenAI] 응답 변환 실패: type={}, durationMs={}",
                     type,
                     TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - start));
             throw new BusinessException(ErrorCode.OPENAI_INVALID_RESPONSE, e);
@@ -84,7 +84,7 @@ public class OpenAiChat {
     }
 
     private void logUsage(CallType type, long start, Usage usage) {
-        log.info("OpenAI 호출 완료: type={}, durationMs={}, inputTokens={}, outputTokens={}, reasoningTokens={}",
+        log.info("[OpenAI] 호출 완료: type={}, durationMs={}, inputTokens={}, outputTokens={}, reasoningTokens={}",
                 type,
                 TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - start),
                 usage.getPromptTokens(),
@@ -93,7 +93,7 @@ public class OpenAiChat {
     }
 
     private BusinessException apiError(CallType type, long start, OpenAIException e) {
-        log.warn("OpenAI 호출 실패: type={}, durationMs={}, error={}",
+        log.warn("[OpenAI] 호출 실패: type={}, durationMs={}, error={}",
                 type,
                 TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - start),
                 e.getClass().getSimpleName());

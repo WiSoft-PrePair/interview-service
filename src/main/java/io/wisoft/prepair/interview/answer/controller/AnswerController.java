@@ -72,7 +72,7 @@ public class AnswerController {
                 ? be.getErrorCode()
                 : ErrorCode.INTERNAL_ERROR;
 
-        log.error("피드백 스트림 실패: code={}, questionId={}", code.name(), questionId, e);
+        log.error("[텍스트 면접] 피드백 스트림 실패: code={}, questionId={}", code.name(), questionId, e);
 
         return ServerSentEvent
                 .builder(ErrorResponse.of(code))

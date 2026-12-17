@@ -27,7 +27,7 @@ public class AdminQuestionController {
             @RequestParam(required = false) Job job,
             @RequestParam @Min(1) @Max(50) int count
     ) {
-        log.info("[admin] 질문 풀 생성 접수: job={}, countPerTag={}", job == null ? "ALL" : job, count);
+        log.info("[질문 풀] 생성 접수: job={}, countPerTag={}", job == null ? "ALL" : job, count);
 
         try {
             poolGenerator.execute(job, count);

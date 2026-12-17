@@ -46,7 +46,7 @@ public class FeedbackConverter {
                     || !StringUtils.hasText(comment.phrase())
                     || !StringUtils.hasText(comment.content())
             ) {
-                log.warn("OpenAI 형광펜 제외: reason=잘못된 값, comment={}", comment);
+                log.warn("[OpenAI] 형광펜 제외: reason=잘못된 값");
                 continue;
             }
 
@@ -54,7 +54,7 @@ public class FeedbackConverter {
             int start = answer.indexOf(comment.phrase());
 
             if (start < 0 || answer.indexOf(comment.phrase(), start + 1) >= 0) {
-                log.warn("OpenAI 형광펜 제외: reason=위치 없음, comment={}", comment);
+                log.warn("[OpenAI] 형광펜 제외: reason=위치 없음");
                 continue;
             }
             int end = start + comment.phrase().length();

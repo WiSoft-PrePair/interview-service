@@ -1,7 +1,6 @@
 package io.wisoft.prepair.interview.video.repository;
 
 import io.wisoft.prepair.interview.video.entity.VideoAnswer;
-import io.wisoft.prepair.interview.video.entity.enums.VideoAnswerStatus;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
@@ -14,17 +13,17 @@ import java.util.UUID;
 
 public interface VideoAnswerRepository extends JpaRepository<VideoAnswer, UUID> {
 
-    // 상태 변경 | 분석 결과에 따라 DONE·FAILED로
+    // 답변 실패 | 평가 대기(PENDING)일 때만 FAILED로
     @Modifying
     @Query("""
             UPDATE VideoAnswer a
-            SET a.status = :status,
+            SET a.status = io.wisoft.prepair.interview.video.entity.enums.VideoAnswerStatus.FAILED,
                 a.updatedAt = :now
             WHERE a.id = :answerId
+                AND a.status = io.wisoft.prepair.interview.video.entity.enums.VideoAnswerStatus.PENDING
             """)
-    void markStatus(@Param("answerId") UUID answerId,
-                    @Param("status") VideoAnswerStatus status,
-                    @Param("now") Instant now);
+    int markFailed(@Param("answerId") UUID answerId,
+                   @Param("now") Instant now);
 
     // 답변과 세션 | 답변 ID가 같은 답변을 세션과 함께
     @Query("""

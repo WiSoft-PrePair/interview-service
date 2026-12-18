@@ -27,6 +27,7 @@ repositories {
 dependencyManagement {
     imports {
         mavenBom 'org.springframework.ai:spring-ai-bom:2.0.2'
+        mavenBom 'io.awspring.cloud:spring-cloud-aws-dependencies:4.2.2'
     }
 }
 
@@ -40,7 +41,8 @@ dependencies {
 
     // 외부 연동
     implementation 'org.springframework.ai:spring-ai-starter-model-openai'
-    implementation 'software.amazon.awssdk:s3:2.26.12'
+    implementation 'software.amazon.awssdk:s3'
+    implementation 'io.awspring.cloud:spring-cloud-aws-starter-sqs'
     implementation 'com.google.genai:google-genai:2.7.0'
 
     // 공통

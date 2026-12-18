@@ -1,5 +1,7 @@
 package io.wisoft.prepair.interview.video.service.analysis;
 
+import io.awspring.cloud.sqs.annotation.SqsListener;
+import io.wisoft.prepair.interview.video.entity.enums.VideoAnswerStatus;
 import io.wisoft.prepair.interview.video.service.VideoReader;
 import io.wisoft.prepair.interview.video.service.VideoWriter;
 import io.wisoft.prepair.interview.external.gemini.client.GeminiSttClient;
@@ -17,7 +19,6 @@ import io.wisoft.prepair.interview.video.entity.VideoQuestion;
 import io.wisoft.prepair.interview.video.entity.vo.AnswerWord;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Component;
 
 import java.util.List;
@@ -38,20 +39,28 @@ public class AnswerReviewer {
     private final OpenAiVideoFeedbackClient feedbackClient;
     private final OpenAiFillerClient fillerClient;
 
-    @Async("answerReviewExecutor")
-    public void review(UUID answerId) {
+    @SqsListener("${aws.sqs.review-queue}")
+    public void review(String message) {
+        UUID answerId = UUID.fromString(message);
+
         try {
             // 01. 답변·질문 조회 | 프롬프트에 넣을 질문 문장 확보
             VideoAnswer answer = videoReader.getAnswer(answerId);
             VideoQuestion question = videoReader.getQuestion(answer.getVideoSession().getSetNo(), answer.getSeq());
 
-            // 02. 음성 읽기 | STT가 S3에 접근할 수 없어 서버가 받아서 전달
+            // 02. 중복 확인 | 같은 메시지가 와도 PENDING이 아니면 건너뜀
+            if (answer.getStatus() != VideoAnswerStatus.PENDING) {
+                log.info("[화상 면접] 답변 리뷰 중복 수신, 처리 생략: answerId={}, status={}", answerId, answer.getStatus());
+                return;
+            }
+
+            // 03. 음성 읽기 | STT가 S3에 접근할 수 없어 서버가 받아서 전달
             MediaFile audio = s3Reader.read(S3Keys.answerAudio(answer.getVideoSession().getId(), answer.getSeq()));
 
-            // 03. STT | 음성을 스크립트와 단어별 시각으로 변환
+            // 04. STT | 음성을 스크립트와 단어별 시각으로 변환
             GeneratedTranscript stt = sttClient.transcribe(audio);
 
-            // 04. 무음 확인 | 말이 없으면 평가 없이 안내만 저장
+            // 05. 무음 확인 | 말이 없으면 평가 없이 안내만 저장
             if (stt.words().isEmpty()) {
                 videoWriter.completeAnswer(
                         answerId,
@@ -60,23 +69,32 @@ public class AnswerReviewer {
                 return;
             }
 
-            // 05. 질의응답 평가 | 질문과 스크립트로 가이드·개선 답변 생성
+            // 06. 질의응답 평가 | 질문과 스크립트로 가이드·개선 답변 생성
             GeneratedVideoFeedback feedback = feedbackClient.generate(question.getQuestion(), stt.transcript());
 
-            // 06. 군말 판별 | 번호 붙인 단어 중 군말 단어 번호 추출
+            // 07. 군말 판별 | 번호 붙인 단어 중 군말 단어 번호 추출
             List<String> words = stt.words().stream()
                     .map(GeneratedTranscript.Word::word)
                     .toList();
 
             GeneratedFillers fillers = fillerClient.generate(words);
 
-            // 07. 결과 저장 | 스크립트·단어별 시각·평가·군말 번호를 저장하고 DONE 처리
+            // 08. 결과 저장 | 스크립트·단어별 시각·평가·군말 번호를 저장하고 DONE 처리
             videoWriter.completeAnswer(answerId, toReview(stt, feedback, fillers));
 
         } catch (Exception e) {
-            log.error("[화상 면접] 답변 리뷰 실패: answerId={}", answerId, e);
-            videoWriter.failAnswer(answerId);
+            // 09. 실패 | 예외를 다시 던져 SQS가 재시도하고, 3번 실패하면 DLQ로 보냄
+            log.warn("[화상 면접] 답변 리뷰 실패, 재시도 대기: answerId={}", answerId, e);
+            throw e;
         }
+    }
+
+    @SqsListener("${aws.sqs.review-dlq}")
+    public void fail(String message) {
+        UUID answerId = UUID.fromString(message);
+
+        log.error("[화상 면접] 답변 리뷰 재시도 소진, FAILED 처리: answerId={}", answerId);
+        videoWriter.failAnswer(answerId);
     }
 
     private AnswerReview toReview(GeneratedTranscript stt, GeneratedVideoFeedback feedback, GeneratedFillers fillers) {

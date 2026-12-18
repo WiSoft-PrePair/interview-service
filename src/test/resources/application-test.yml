@@ -4,6 +4,12 @@ spring:
       ddl-auto: create-drop
     open-in-view: false
 
+  cloud:
+    aws:
+      sqs:
+        listener:
+          auto-startup: false
+
 ### 외부 서비스 (멤버·OpenAI) ###
 external:
   member-service:
@@ -25,6 +31,10 @@ admin:
 aws:
   s3:
     bucket: test-dummy-bucket
-    region: ap-northeast-2
+  sqs:
+    review-queue: test-video-review
+    report-queue: test-video-report
+    review-dlq: test-video-review-dlq
+    report-dlq: test-video-report-dlq
   cloudfront:
     url: https://test.example.com

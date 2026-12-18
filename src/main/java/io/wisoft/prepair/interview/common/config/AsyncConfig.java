@@ -21,26 +21,4 @@ public class AsyncConfig {
         executor.setThreadNamePrefix("question-pool");
         return executor;
     }
-
-    // 화상 답변 리뷰 | 동시에 2개까지 실행, 나머지는 대기열에서 차례로 처리
-    @Bean
-    public Executor answerReviewExecutor() {
-        ThreadPoolTaskExecutor executor = new ThreadPoolTaskExecutor();
-        executor.setCorePoolSize(2);
-        executor.setMaxPoolSize(2);
-        executor.setQueueCapacity(100);
-        executor.setThreadNamePrefix("answer-review");
-        return executor;
-    }
-
-    // 화상 리포트 생성 | 리포트 생성이 길어도 답변 리뷰가 밀리지 않게 풀 분리
-    @Bean
-    public Executor sessionReportExecutor() {
-        ThreadPoolTaskExecutor executor = new ThreadPoolTaskExecutor();
-        executor.setCorePoolSize(2);
-        executor.setMaxPoolSize(2);
-        executor.setQueueCapacity(100);
-        executor.setThreadNamePrefix("session-report");
-        return executor;
-    }
 }

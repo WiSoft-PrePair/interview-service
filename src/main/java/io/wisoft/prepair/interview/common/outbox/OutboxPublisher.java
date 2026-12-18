@@ -29,23 +29,24 @@ public class OutboxPublisher {
 
     @Scheduled(fixedDelayString = "${scheduler.outbox-delay}")
     public void publish() {
-        // 01. 보낼 작업 조회 | PENDING을 오래된 순으로 최대 100건
-        List<Outbox> outboxes = outboxRepository.findPending(PageRequest.of(0, 100));
+        for (OutboxType type : OutboxType.values()) {
+            // 01. 보낼 작업 조회 | 작업 종류별로 PENDING을 오래된 순으로 최대 100건
+            List<Outbox> outboxes = outboxRepository.findPending(type, PageRequest.of(0, 100));
+            String queue = queueOf(type);
 
-        for (Outbox outbox : outboxes) {
-            // 02. SQS 전송 | 실패하면 PENDING으로 남겨 다음 주기에 다시 전송
-            try {
-                sqsTemplate.send(
-                        queueOf(outbox.getType()), outbox.getAggregateId().toString()
-                );
-            } catch (Exception e) {
-                log.warn("[Outbox] 전송 실패: outboxId={}, type={}", outbox.getId(), outbox.getType(), e);
-                continue;
+            for (Outbox outbox : outboxes) {
+                // 02. SQS 전송 | 실패하면 PENDING으로 남겨 다음 주기에 다시 전송
+                try {
+                    sqsTemplate.send(queue, outbox.getAggregateId().toString());
+                } catch (Exception e) {
+                    log.warn("[Outbox] 전송 실패: outboxId={}, type={}", outbox.getId(), type, e);
+                    continue;
+                }
+
+                // 03. 전송 완료 표시 | SENT로 변경하여 다시 보내지 않음
+                outbox.markSent();
+                outboxRepository.save(outbox);
             }
-
-            // 03. 전송 완료 표시 | SENT로 변경하여 다시 보내지 않음
-            outbox.markSent();
-            outboxRepository.save(outbox);
         }
     }
 

@@ -2,11 +2,13 @@ package io.wisoft.prepair.interview.video.service;
 
 import io.wisoft.prepair.interview.common.exception.BusinessException;
 import io.wisoft.prepair.interview.common.exception.ErrorCode;
+import io.wisoft.prepair.interview.common.outbox.entity.OutboxType;
+import io.wisoft.prepair.interview.common.outbox.OutboxWriter;
 import io.wisoft.prepair.interview.video.entity.VideoAnswer;
+import io.wisoft.prepair.interview.video.entity.enums.VideoAnswerStatus;
 import io.wisoft.prepair.interview.video.entity.vo.AnswerReview;
 import io.wisoft.prepair.interview.video.entity.vo.SessionReport;
 import io.wisoft.prepair.interview.video.entity.VideoSession;
-import io.wisoft.prepair.interview.video.entity.enums.VideoAnswerStatus;
 import io.wisoft.prepair.interview.video.entity.enums.VideoReportStatus;
 import io.wisoft.prepair.interview.video.entity.enums.VideoSessionStatus;
 import io.wisoft.prepair.interview.video.repository.VideoAnswerRepository;
@@ -27,12 +29,13 @@ public class VideoWriter {
 
     private final VideoSessionRepository sessionRepository;
     private final VideoAnswerRepository answerRepository;
+    private final OutboxWriter outboxWriter;
 
     /**
      * 답변
      * 1. saveAnswer : 진행 중인 면접에 답변을 평가 대기 상태로 저장
-     * 2. failAnswer : 답변 평가 상태를 FAILED로 변경
-     * 3. completeAnswer : 평가 결과를 저장하고 답변을 DONE으로 변경
+     * 2. failAnswer : 평가 대기(PENDING)인 답변만 FAILED로 변경
+     * 3. completeAnswer : 평가 대기(PENDING)인 답변만 결과를 저장하고 DONE으로 변경
      */
     public VideoAnswer saveAnswer(UUID sessionId, int seq) {
         VideoSession session = lockSession(sessionId);
@@ -41,22 +44,30 @@ public class VideoWriter {
             throw new BusinessException(ErrorCode.VIDEO_SESSION_CLOSED);
         }
 
+        VideoAnswer answer;
         try {
-            return answerRepository.saveAndFlush(
+            answer = answerRepository.saveAndFlush(
                     new VideoAnswer(session, seq)
             );
         } catch (DataIntegrityViolationException e) {
             throw new BusinessException(ErrorCode.VIDEO_ANSWER_DUPLICATED, e);
         }
+
+        outboxWriter.append(OutboxType.ANSWER_REVIEW, answer.getId());
+        return answer;
     }
 
     public void failAnswer(UUID answerId) {
-        answerRepository.markStatus(answerId, VideoAnswerStatus.FAILED, Instant.now());
+        answerRepository.markFailed(answerId, Instant.now());
     }
 
     public void completeAnswer(UUID answerId, AnswerReview review) {
-        VideoAnswer answer = answerRepository.findById(answerId)
+        VideoAnswer answer = answerRepository.findForUpdate(answerId)
                 .orElseThrow(() -> new BusinessException(ErrorCode.VIDEO_ANSWER_NOT_FOUND));
+
+        if (answer.getStatus() != VideoAnswerStatus.PENDING) {
+            return;
+        }
 
         answer.complete(review);
     }
@@ -91,14 +102,20 @@ public class VideoWriter {
 
     /**
      * 리포트
-     * 1. startReport : PENDING을 GENERATING으로 변경하고 성공 여부 반환
+     * 1. startReport : PENDING을 GENERATING으로 변경하고 생성 작업을 Outbox에 등록
      * 2. completeReport : 생성 중인 리포트의 결과를 저장하고 DONE으로 변경
      * 3. failReport : 생성 중인 리포트를 FAILED로 변경
      */
-    public boolean startReport(UUID sessionId) {
-        return sessionRepository.markReportStatus(
+    public void startReport(UUID sessionId) {
+        int updated = sessionRepository.markReportStatus(
                 sessionId, VideoReportStatus.PENDING, VideoReportStatus.GENERATING, Instant.now()
-        ) == 1;
+        );
+
+        if (updated == 0) {
+            return;
+        }
+
+        outboxWriter.append(OutboxType.SESSION_REPORT, sessionId);
     }
 
     public void completeReport(UUID sessionId, SessionReport report) {

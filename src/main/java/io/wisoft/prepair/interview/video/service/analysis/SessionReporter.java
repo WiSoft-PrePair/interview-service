@@ -1,5 +1,8 @@
 package io.wisoft.prepair.interview.video.service.analysis;
 
+import io.awspring.cloud.sqs.annotation.SqsListener;
+import io.wisoft.prepair.interview.video.entity.VideoSession;
+import io.wisoft.prepair.interview.video.entity.enums.VideoReportStatus;
 import io.wisoft.prepair.interview.video.service.VideoReader;
 import io.wisoft.prepair.interview.video.service.VideoWriter;
 import io.wisoft.prepair.interview.external.gemini.client.GeminiFileClient;
@@ -15,7 +18,6 @@ import io.wisoft.prepair.interview.video.entity.VideoQuestion;
 import io.wisoft.prepair.interview.video.entity.vo.SessionReport;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Component;
 
 import java.util.ArrayList;
@@ -37,30 +39,39 @@ public class SessionReporter {
     private final GeminiFileClient fileClient;
     private final GeminiVideoClient videoClient;
 
-    @Async("sessionReportExecutor")
-    public void report(UUID sessionId) {
+    @SqsListener("${aws.sqs.report-queue}")
+    public void report(String message) {
+        UUID sessionId = UUID.fromString(message);
+
         try {
             // 01. 답변 조회 | 리뷰가 끝난(DONE) 답변, 세트 질문 찾기
             List<VideoAnswer> answers = videoReader.getReviewedAnswers(sessionId);
-            List<VideoQuestion> questions = videoReader.getQuestions(answers.getFirst().getVideoSession().getSetNo());
+            VideoSession session = answers.getFirst().getVideoSession();
+            List<VideoQuestion> questions = videoReader.getQuestions(session.getSetNo());
 
-            // 02. 영상 업로드 | S3 영상을 Gemini Files API로 전달하고 처리 완료(ACTIVE)까지 대기
+            // 02. 중복 확인 | 같은 메시지가 와도 GENERATING이 아니면 건너뜀
+            if (session.getReportStatus() != VideoReportStatus.GENERATING) {
+                log.info("[화상 면접] 리포트 생성 중복 수신, 처리 생략: sessionId={}, status={}", sessionId, session.getReportStatus());
+                return;
+            }
+
+            // 03. 영상 업로드 | S3 영상을 Gemini Files API로 전달하고 처리 완료(ACTIVE)까지 대기
             List<GeminiFile> videos = answers.stream()
                     .map(answer -> fileClient.upload(
                             s3Reader.open(S3Keys.answerVideo(sessionId, answer.getSeq())))
                     )
                     .toList();
 
-            // 03. 입력 구성 | 답변마다 질문·스크립트·영상을 하나로 묶음
+            // 04. 입력 구성 | 답변마다 질문·스크립트·영상을 하나로 묶음
             List<ReportInput> inputs = toInputs(answers, questions, videos);
 
-            // 04. 리포트 생성 | Gemini 1회 호출로 시선·점수·총평 생성
+            // 05. 리포트 생성 | Gemini 1회 호출로 시선·점수·총평 생성
             GeneratedReport report = videoClient.generate(inputs);
 
-            // 05. 지표 계산 | 답변을 한 시간축으로 이어 면접 시간·말 속도·군말 계산
+            // 06. 지표 계산 | 답변을 한 시간축으로 이어 면접 시간·말 속도·군말 계산
             AggregatedAnswers aggregated = answerAggregator.aggregate(answers);
 
-            // 06. 결과 저장 | 리포트·지표를 세션에 저장하고 GENERATING → DONE 처리
+            // 07. 결과 저장 | 리포트·지표를 세션에 저장하고 GENERATING → DONE 처리
             SessionReport sessionReport = new SessionReport(
                     report.score(),
                     report.summary(),
@@ -73,9 +84,18 @@ public class SessionReporter {
             videoWriter.completeReport(sessionId, sessionReport);
 
         } catch (Exception e) {
-            log.error("[화상 면접] 리포트 생성 실패: sessionId={}", sessionId, e);
-            videoWriter.failReport(sessionId);
+            // 08. 실패 | 예외를 다시 던져 SQS가 재시도하고, 3번 실패하면 DLQ로 보냄
+            log.warn("[화상 면접] 리포트 생성 실패, 재시도 대기: sessionId={}", sessionId, e);
+            throw e;
         }
+    }
+
+    @SqsListener("${aws.sqs.report-dlq}")
+    public void fail(String message) {
+        UUID sessionId = UUID.fromString(message);
+
+        log.error("[화상 면접] 리포트 생성 재시도 소진, FAILED 처리: sessionId={}", sessionId);
+        videoWriter.failReport(sessionId);
     }
 
     private List<ReportInput> toInputs(List<VideoAnswer> answers, List<VideoQuestion> questions, List<GeminiFile> videos) {

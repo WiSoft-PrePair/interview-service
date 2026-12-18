@@ -18,6 +18,11 @@ spring:
   jackson:
     property-naming-strategy: SNAKE_CASE
 
+  cloud:
+    aws:
+      region:
+        static: ${AWS_REGION:ap-northeast-2}
+
   ai:
     openai:
       api-key: ${OPENAI_API_KEY}
@@ -49,15 +54,19 @@ external:
 admin:
   api-key: ${X_ADMIN_KEY}
 
-### AWS (S3·CloudFront) ###
+### AWS (S3 · CloudFront · SQS) ###
 aws:
   s3:
     bucket: ${S3_BUCKET}
-    region: ${S3_REGION}
+  sqs:
+    review-queue: ${SQS_REVIEW_QUEUE}
+    report-queue: ${SQS_REPORT_QUEUE}
+    review-dlq: ${SQS_REVIEW_DLQ}
+    report-dlq: ${SQS_REPORT_DLQ}
   cloudfront:
     url: https://prepair.woomin.dev
 
-### 화상 면접 (리포트 스케줄러) ###
-video:
-  report:
-    poll-delay: 5s
+### 스케줄러 주기 ###
+scheduler:
+  video-report-delay: 5s
+  outbox-delay: 1s

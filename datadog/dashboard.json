@@ -1,0 +1,247 @@
+{
+  "title": "PrePair | Interview Service · Local",
+  "description": "로컬 Interview Service의 HTTP 요청, JVM 상태 및 오류 로그. 헬스 체크 요청을 포함합니다.",
+  "layout_type": "ordered",
+  "reflow_type": "fixed",
+  "widgets": [
+    {
+      "definition": {
+        "title": "구간별 요청 수",
+        "type": "timeseries",
+        "show_legend": false,
+        "requests": [
+          {
+            "response_format": "timeseries",
+            "queries": [
+              {
+                "data_source": "metrics",
+                "name": "hits",
+                "query": "sum:trace.servlet.request.hits{service:interview-service,env:local}.as_count()"
+              }
+            ],
+            "formulas": [
+              {
+                "formula": "hits"
+              }
+            ],
+            "style": {
+              "palette": "cool",
+              "line_type": "solid",
+              "line_width": "normal"
+            },
+            "display_type": "bars"
+          }
+        ],
+        "yaxis": {
+          "min": "0"
+        }
+      },
+      "layout": {
+        "x": 0,
+        "y": 0,
+        "width": 4,
+        "height": 2
+      }
+    },
+    {
+      "definition": {
+        "title": "응답 시간 · p95",
+        "type": "timeseries",
+        "show_legend": false,
+        "requests": [
+          {
+            "response_format": "timeseries",
+            "queries": [
+              {
+                "data_source": "metrics",
+                "name": "latency",
+                "query": "p95:trace.servlet.request{service:interview-service,env:local}"
+              }
+            ],
+            "formulas": [
+              {
+                "formula": "latency"
+              }
+            ],
+            "style": {
+              "palette": "purple",
+              "line_type": "solid",
+              "line_width": "normal"
+            },
+            "display_type": "line"
+          }
+        ],
+        "yaxis": {
+          "min": "0"
+        }
+      },
+      "layout": {
+        "x": 4,
+        "y": 0,
+        "width": 4,
+        "height": 2
+      }
+    },
+    {
+      "definition": {
+        "title": "요청 오류율 (%)",
+        "type": "timeseries",
+        "show_legend": false,
+        "requests": [
+          {
+            "response_format": "timeseries",
+            "queries": [
+              {
+                "data_source": "metrics",
+                "name": "errors",
+                "query": "sum:trace.servlet.request.errors{service:interview-service,env:local}.as_count()"
+              },
+              {
+                "data_source": "metrics",
+                "name": "hits",
+                "query": "sum:trace.servlet.request.hits{service:interview-service,env:local}.as_count()"
+              }
+            ],
+            "formulas": [
+              {
+                "formula": "100 * default_zero(errors) / hits"
+              }
+            ],
+            "style": {
+              "palette": "warm",
+              "line_type": "solid",
+              "line_width": "normal"
+            },
+            "display_type": "line"
+          }
+        ],
+        "yaxis": {
+          "min": "0"
+        }
+      },
+      "layout": {
+        "x": 8,
+        "y": 0,
+        "width": 4,
+        "height": 2
+      }
+    },
+    {
+      "definition": {
+        "title": "JVM 힙 메모리 사용량",
+        "type": "timeseries",
+        "show_legend": false,
+        "requests": [
+          {
+            "response_format": "timeseries",
+            "queries": [
+              {
+                "data_source": "metrics",
+                "name": "heap",
+                "query": "avg:jvm.heap_memory{service:interview-service,env:local}"
+              }
+            ],
+            "formulas": [
+              {
+                "formula": "heap"
+              }
+            ],
+            "style": {
+              "palette": "cool",
+              "line_type": "solid",
+              "line_width": "normal"
+            },
+            "display_type": "area"
+          }
+        ],
+        "yaxis": {
+          "min": "0"
+        }
+      },
+      "layout": {
+        "x": 0,
+        "y": 2,
+        "width": 6,
+        "height": 2
+      }
+    },
+    {
+      "definition": {
+        "title": "JVM 스레드 수",
+        "type": "timeseries",
+        "show_legend": false,
+        "requests": [
+          {
+            "response_format": "timeseries",
+            "queries": [
+              {
+                "data_source": "metrics",
+                "name": "threads",
+                "query": "avg:jvm.thread_count{service:interview-service,env:local}"
+              }
+            ],
+            "formulas": [
+              {
+                "formula": "threads"
+              }
+            ],
+            "style": {
+              "palette": "purple",
+              "line_type": "solid",
+              "line_width": "normal"
+            },
+            "display_type": "line"
+          }
+        ],
+        "yaxis": {
+          "min": "0"
+        }
+      },
+      "layout": {
+        "x": 6,
+        "y": 2,
+        "width": 6,
+        "height": 2
+      }
+    },
+    {
+      "definition": {
+        "title": "최근 오류 로그",
+        "type": "list_stream",
+        "requests": [
+          {
+            "response_format": "event_list",
+            "query": {
+              "data_source": "logs_stream",
+              "query_string": "service:interview-service host:prepair-interview-local status:error (@logger_name:* OR @logger.name:*)",
+              "indexes": [
+                "*"
+              ],
+              "storage": "indexes",
+              "sort": {
+                "column": "timestamp",
+                "order": "desc"
+              }
+            },
+            "columns": [
+              {
+                "field": "timestamp",
+                "width": "auto"
+              },
+              {
+                "field": "content",
+                "width": "auto"
+              }
+            ]
+          }
+        ]
+      },
+      "layout": {
+        "x": 0,
+        "y": 4,
+        "width": 12,
+        "height": 3
+      }
+    }
+  ]
+}

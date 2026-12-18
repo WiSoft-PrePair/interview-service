@@ -5,12 +5,22 @@ services:
     image: registry.datadoghq.com/agent:7
     container_name: prepair-datadog-agent
     environment:
+      ### 기본 설정 ###
       DD_SITE: us5.datadoghq.com
       DD_API_KEY: ${DD_API_KEY:?Set DD_API_KEY in datadog/.env}
       DD_HOSTNAME: prepair-interview-local
+
+      ### Trace 설정 ###
       DD_APM_ENABLED: "true"
       DD_APM_NON_LOCAL_TRAFFIC: "true"
+
+      ### Metric 설정 ###
       DD_DOGSTATSD_NON_LOCAL_TRAFFIC: "true"
+
+      ### Log 설정 ###
+      DD_LOGS_ENABLED: "true"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
 
 networks:
   default:

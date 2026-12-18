@@ -28,6 +28,10 @@ services:
       DD_AGENT_HOST: datadog-agent
       DD_SERVICE: interview-service
       DD_ENV: local
+      DD_TRACE_STARTUP_LOGS: "false"
+      LOGGING_STRUCTURED_FORMAT_CONSOLE: logstash
+    labels:
+      com.datadoghq.ad.logs: '[{"source":"java","service":"interview-service"}]'
     networks:
       - default
       - observability

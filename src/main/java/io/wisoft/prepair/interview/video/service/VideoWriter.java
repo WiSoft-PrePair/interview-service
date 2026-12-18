@@ -5,6 +5,7 @@ import io.wisoft.prepair.interview.common.exception.ErrorCode;
 import io.wisoft.prepair.interview.common.outbox.entity.OutboxType;
 import io.wisoft.prepair.interview.common.outbox.OutboxWriter;
 import io.wisoft.prepair.interview.video.entity.VideoAnswer;
+import io.wisoft.prepair.interview.video.entity.enums.VideoAnswerStatus;
 import io.wisoft.prepair.interview.video.entity.vo.AnswerReview;
 import io.wisoft.prepair.interview.video.entity.vo.SessionReport;
 import io.wisoft.prepair.interview.video.entity.VideoSession;
@@ -33,8 +34,8 @@ public class VideoWriter {
     /**
      * 답변
      * 1. saveAnswer : 진행 중인 면접에 답변을 평가 대기 상태로 저장
-     * 2. failAnswer : 답변 평가 상태를 FAILED로 변경
-     * 3. completeAnswer : 평가 결과를 저장하고 답변을 DONE으로 변경
+     * 2. failAnswer : 평가 대기(PENDING)인 답변만 FAILED로 변경
+     * 3. completeAnswer : 평가 대기(PENDING)인 답변만 결과를 저장하고 DONE으로 변경
      */
     public VideoAnswer saveAnswer(UUID sessionId, int seq) {
         VideoSession session = lockSession(sessionId);
@@ -61,8 +62,12 @@ public class VideoWriter {
     }
 
     public void completeAnswer(UUID answerId, AnswerReview review) {
-        VideoAnswer answer = answerRepository.findById(answerId)
+        VideoAnswer answer = answerRepository.findForUpdate(answerId)
                 .orElseThrow(() -> new BusinessException(ErrorCode.VIDEO_ANSWER_NOT_FOUND));
+
+        if (answer.getStatus() != VideoAnswerStatus.PENDING) {
+            return;
+        }
 
         answer.complete(review);
     }

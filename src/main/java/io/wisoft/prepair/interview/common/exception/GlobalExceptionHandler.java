@@ -31,7 +31,7 @@ public class GlobalExceptionHandler {
 
         if (errorCode.getHttpStatus().is5xxServerError()) {
             log.error(
-                    "비즈니스 처리 실패: code={}, method={}, uri={}",
+                    "[요청] 비즈니스 처리 실패: code={}, method={}, uri={}",
                     errorCode.name(),
                     request.getMethod(),
                     request.getRequestURI(),
@@ -39,7 +39,7 @@ public class GlobalExceptionHandler {
             );
         } else {
             log.debug(
-                    "비즈니스 요청 거부: code={}, status={}, method={}, uri={}",
+                    "[요청] 비즈니스 요청 거부: code={}, status={}, method={}, uri={}",
                     errorCode.name(),
                     errorCode.getHttpStatus().value(),
                     request.getMethod(),
@@ -54,7 +54,7 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(NoResourceFoundException.class)
     public ResponseEntity<ErrorResponse> handleNoResourceFound(NoResourceFoundException e) {
-        log.debug("존재하지 않는 경로 요청: path={}", e.getResourcePath());
+        log.debug("[요청] 존재하지 않는 경로 요청: path={}", e.getResourcePath());
         return ResponseEntity
                 .status(ErrorCode.RESOURCE_NOT_FOUND.getHttpStatus())
                 .body(ErrorResponse.of(ErrorCode.RESOURCE_NOT_FOUND));
@@ -67,7 +67,7 @@ public class GlobalExceptionHandler {
                         error instanceof FieldError fieldError ? fieldError.getField() : null,
                         error.getDefaultMessage()))
                 .toList();
-        log.debug("요청 파라미터 검증 실패: errorCount={}", details.size());
+        log.debug("[요청] 요청 파라미터 검증 실패: errorCount={}", details.size());
 
         return ResponseEntity
                 .status(ErrorCode.INVALID_INPUT.getHttpStatus())
@@ -81,7 +81,7 @@ public class GlobalExceptionHandler {
                         error.getField(),
                         error.isBindingFailure() ? "올바르지 않은 값입니다." : error.getDefaultMessage()))
                 .toList();
-        log.debug("요청 본문 검증 실패: errorCount={}", details.size());
+        log.debug("[요청] 요청 본문 검증 실패: errorCount={}", details.size());
 
         return ResponseEntity
                 .status(ErrorCode.INVALID_INPUT.getHttpStatus())
@@ -90,7 +90,7 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(MethodArgumentTypeMismatchException.class)
     public ResponseEntity<ErrorResponse> handleMethodArgumentTypeMismatch(MethodArgumentTypeMismatchException e) {
-        log.debug("요청 값 타입 불일치: parameter={}", e.getName());
+        log.debug("[요청] 요청 값 타입 불일치: parameter={}", e.getName());
         return ResponseEntity
                 .status(ErrorCode.INVALID_PATH_VARIABLE.getHttpStatus())
                 .body(ErrorResponse.of(ErrorCode.INVALID_PATH_VARIABLE));
@@ -98,7 +98,7 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(MissingRequestHeaderException.class)
     public ResponseEntity<ErrorResponse> handleMissingRequestHeader(MissingRequestHeaderException e) {
-        log.debug("필수 헤더 누락: header={}", e.getHeaderName());
+        log.debug("[요청] 필수 헤더 누락: header={}", e.getHeaderName());
         return ResponseEntity
                 .status(ErrorCode.MISSING_REQUEST_HEADER.getHttpStatus())
                 .body(ErrorResponse.of(ErrorCode.MISSING_REQUEST_HEADER));
@@ -106,7 +106,7 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(HttpMessageNotReadableException.class)
     public ResponseEntity<ErrorResponse> handleHttpMessageNotReadable(HttpMessageNotReadableException e) {
-        log.debug("JSON 요청 본문 파싱 실패");
+        log.debug("[요청] JSON 요청 본문 파싱 실패");
         return ResponseEntity
                 .status(ErrorCode.INVALID_JSON_FORMAT.getHttpStatus())
                 .body(ErrorResponse.of(ErrorCode.INVALID_JSON_FORMAT));
@@ -114,7 +114,7 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(HttpRequestMethodNotSupportedException.class)
     public ResponseEntity<ErrorResponse> handleMethodNotAllowed(HttpRequestMethodNotSupportedException e) {
-        log.debug("지원하지 않는 HTTP 메서드: method={}", e.getMethod());
+        log.debug("[요청] 지원하지 않는 HTTP 메서드: method={}", e.getMethod());
         return ResponseEntity
                 .status(ErrorCode.METHOD_NOT_ALLOWED.getHttpStatus())
                 .body(ErrorResponse.of(ErrorCode.METHOD_NOT_ALLOWED));
@@ -122,7 +122,7 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(AsyncRequestNotUsableException.class)
     public ResponseEntity<Void> handleDisconnected(AsyncRequestNotUsableException e) {
-        log.debug("클라이언트 연결 종료");
+        log.debug("[요청] 클라이언트 연결 종료");
         return null;
     }
 
@@ -132,7 +132,7 @@ public class GlobalExceptionHandler {
             HttpServletRequest request
     ) {
         log.warn(
-                "비동기 작업 대기열 초과: method={}, uri={}",
+                "[요청] 비동기 작업 대기열 초과: method={}, uri={}",
                 request.getMethod(),
                 request.getRequestURI(),
                 e
@@ -148,7 +148,7 @@ public class GlobalExceptionHandler {
             HttpServletRequest request
     ) {
         log.error(
-                "처리되지 않은 서버 예외: method={}, uri={}",
+                "[요청] 처리되지 않은 서버 예외: method={}, uri={}",
                 request.getMethod(),
                 request.getRequestURI(),
                 e

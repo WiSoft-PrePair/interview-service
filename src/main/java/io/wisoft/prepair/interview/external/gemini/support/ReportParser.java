@@ -26,7 +26,7 @@ public class ReportParser {
         try {
             report = converter.convert(json);
         } catch (JacksonException e) {
-            log.warn("Gemini 리포트 응답 변환 실패: reason={}, json={}", e.getOriginalMessage(), json);
+            log.warn("[Gemini] 리포트 응답 변환 실패");
             throw new BusinessException(ErrorCode.GEMINI_INVALID_RESPONSE, e);
         }
 
@@ -39,7 +39,7 @@ public class ReportParser {
                 || !StringUtils.hasText(report.summary());
 
         if (invalid) {
-            log.warn("Gemini 리포트 응답 검증 실패: report={}", report);
+            log.warn("[Gemini] 리포트 응답 검증 실패");
             throw new BusinessException(ErrorCode.GEMINI_INVALID_RESPONSE);
         }
 

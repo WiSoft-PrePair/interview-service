@@ -27,7 +27,7 @@ public class OpenAiEmbeddingClient {
 
         EmbeddingResponse response = request(texts, start);
 
-        log.info("OpenAI 호출 완료: type={}, durationMs={}, inputTokens={}, count={}",
+        log.info("[OpenAI] 호출 완료: type={}, durationMs={}, inputTokens={}, count={}",
                 CallType.EMBEDDING,
                 TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - start),
                 response.getMetadata().getUsage().getPromptTokens(),
@@ -44,7 +44,7 @@ public class OpenAiEmbeddingClient {
             return embeddingModel.call(new EmbeddingRequest(texts, null));
 
         } catch (OpenAIException e) {
-            log.warn("OpenAI 호출 실패: type={}, durationMs={}, error={}",
+            log.warn("[OpenAI] 호출 실패: type={}, durationMs={}, error={}",
                     CallType.EMBEDDING,
                     TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - start),
                     e.getClass().getSimpleName());

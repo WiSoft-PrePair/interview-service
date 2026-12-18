@@ -73,7 +73,7 @@ public class SessionReporter {
             videoWriter.completeReport(sessionId, sessionReport);
 
         } catch (Exception e) {
-            log.error("화상 리포트 생성 실패: sessionId={}", sessionId, e);
+            log.error("[화상 면접] 리포트 생성 실패: sessionId={}", sessionId, e);
             videoWriter.failReport(sessionId);
         }
     }

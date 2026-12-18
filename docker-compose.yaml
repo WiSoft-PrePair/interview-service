@@ -24,6 +24,17 @@ services:
     env_file: .env
     environment:
       SPRING_PROFILES_ACTIVE: prod
+      JAVA_TOOL_OPTIONS: -javaagent:/app/dd-java-agent.jar
+      DD_AGENT_HOST: datadog-agent
+      DD_SERVICE: interview-service
+      DD_ENV: local
+      DD_TRACE_STARTUP_LOGS: "false"
+      LOGGING_STRUCTURED_FORMAT_CONSOLE: logstash
+    labels:
+      com.datadoghq.ad.logs: '[{"source":"java","service":"interview-service"}]'
+    networks:
+      - default
+      - observability
     ports:
       - "7300:7300"
     depends_on:
@@ -33,3 +44,8 @@ services:
 
 volumes:
   postgres-data:
+
+networks:
+  observability:
+    external: true
+    name: prepair-observability

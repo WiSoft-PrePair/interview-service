@@ -44,13 +44,13 @@ public class QuestionPoolGenerator {
                 try {
                     generate(target, tag, countPerTag);
                 } catch (Exception e) {
-                    log.error("질문 풀 생성 실패: job={}, tag={}", target, tag, e);
+                    log.error("[질문 풀] 생성 실패: job={}, tag={}", target, tag, e);
                 }
             }
         }
 
         long durationMs = TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - startedAt);
-        log.info("질문 풀 생성 완료: jobs={}, countPerTag={}, durationMs={}", jobs.size(), countPerTag, durationMs);
+        log.info("[질문 풀] 생성 완료: jobs={}, countPerTag={}, durationMs={}", jobs.size(), countPerTag, durationMs);
     }
 
     private void generate(Job job, QuestionTag tag, int count) {

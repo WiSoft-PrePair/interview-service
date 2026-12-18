@@ -46,20 +46,20 @@ public class MemberServiceClient {
                     });
 
             if (response == null || response.data() == null || response.data().members() == null) {
-                log.error("Member 서비스 응답 없음");
+                log.error("[회원 서비스] 응답 없음");
                 throw new BusinessException(ErrorCode.MEMBER_SERVICE_ERROR);
             }
 
             return response.data().members();
 
         } catch (HttpServerErrorException e) {
-            log.error("Member 서비스 오류", e);
+            log.error("[회원 서비스] 오류", e);
             throw new BusinessException(ErrorCode.MEMBER_SERVICE_ERROR);
         } catch (ResourceAccessException e) {
-            log.error("Member 서비스 연결 실패", e);
+            log.error("[회원 서비스] 연결 실패", e);
             throw new BusinessException(ErrorCode.MEMBER_SERVICE_UNAVAILABLE);
         } catch (Exception e) {
-            log.error("Member 서비스 호출 실패", e);
+            log.error("[회원 서비스] 호출 실패", e);
             throw new BusinessException(ErrorCode.INTERNAL_ERROR);
         }
     }
@@ -77,13 +77,13 @@ public class MemberServiceClient {
                     .toBodilessEntity();
 
         } catch (HttpServerErrorException e) {
-            log.error("Member 서비스 오류", e);
+            log.error("[회원 서비스] 오류", e);
             throw new BusinessException(ErrorCode.MEMBER_SERVICE_ERROR);
         } catch (ResourceAccessException e) {
-            log.error("Member 서비스 연결 실패", e);
+            log.error("[회원 서비스] 연결 실패", e);
             throw new BusinessException(ErrorCode.MEMBER_SERVICE_UNAVAILABLE);
         } catch (Exception e) {
-            log.error("Member 서비스 호출 실패", e);
+            log.error("[회원 서비스] 호출 실패", e);
             throw new BusinessException(ErrorCode.INTERNAL_ERROR);
         }
     }
@@ -100,20 +100,20 @@ public class MemberServiceClient {
                     });
 
             if (response == null || response.data() == null) {
-                log.error("Member 서비스 응답 없음 - memberId: {}", memberId);
+                log.error("[회원 서비스] 응답 없음 - memberId: {}", memberId);
                 throw new BusinessException(ErrorCode.MEMBER_SERVICE_ERROR);
             }
 
             return response.data();
 
         } catch (HttpServerErrorException e) {
-            log.error("Member 서비스 오류", e);
+            log.error("[회원 서비스] 오류", e);
             throw new BusinessException(ErrorCode.MEMBER_SERVICE_ERROR);
         } catch (ResourceAccessException e) {
-            log.error("Member 서비스 연결 실패", e);
+            log.error("[회원 서비스] 연결 실패", e);
             throw new BusinessException(ErrorCode.MEMBER_SERVICE_UNAVAILABLE);
         } catch (Exception e) {
-            log.error("Member 서비스 호출 실패", e);
+            log.error("[회원 서비스] 호출 실패", e);
             throw new BusinessException(ErrorCode.INTERNAL_ERROR);
         }
     }

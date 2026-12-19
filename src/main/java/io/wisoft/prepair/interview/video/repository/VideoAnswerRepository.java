@@ -58,4 +58,7 @@ public interface VideoAnswerRepository extends JpaRepository<VideoAnswer, UUID> 
             WHERE a.id = :answerId
             """)
     Optional<VideoAnswer> findForUpdate(@Param("answerId") UUID answerId);
+
+    // 제출 답변 | 세션에 제출된 전체 답변을 seq 순으로 조회
+    List<VideoAnswer> findAllByVideoSessionIdOrderBySeqAsc(UUID sessionId);
 }

@@ -64,9 +64,9 @@ public class VideoService {
         // 01. 세션 검증 | 회원의 세션 소유권과 리포트 생성 완료 여부 확인
         VideoSession session = videoReader.getReportReadySession(memberId, sessionId);
 
-        // 02. 답변·질문 조회 | 세트 질문과 리뷰가 끝난(DONE) 답변
+        // 02. 답변·질문 조회 | 세트 질문과 제출된 전체 답변
         List<VideoQuestion> questions = videoReader.getQuestions(session.getSetNo());
-        List<VideoAnswer> answers = videoReader.getReviewedAnswers(sessionId);
+        List<VideoAnswer> answers = videoReader.getSubmittedAnswers(sessionId);
 
         // 03. 질문별 조립 | 세트 질문마다 같은 번호의 답변을 붙이고, 답하지 않은 질문은 질문만 담음
         Map<Integer, VideoAnswer> answerBySeq = answers.stream()

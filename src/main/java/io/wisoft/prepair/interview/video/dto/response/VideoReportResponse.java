@@ -2,6 +2,7 @@ package io.wisoft.prepair.interview.video.dto.response;
 
 import io.wisoft.prepair.interview.video.entity.VideoAnswer;
 import io.wisoft.prepair.interview.video.entity.VideoQuestion;
+import io.wisoft.prepair.interview.video.entity.enums.VideoAnswerStatus;
 import io.wisoft.prepair.interview.video.entity.vo.Filler;
 import io.wisoft.prepair.interview.video.entity.vo.Pace;
 import io.wisoft.prepair.interview.video.entity.vo.SessionReport;
@@ -33,13 +34,15 @@ public record VideoReportResponse(
             int seq,
             String question,
             String transcript,
-            String improvedAnswer
+            String improvedAnswer,
+            VideoAnswerStatus status
     ) {
         public static ReviewedQuestion of(VideoQuestion question, VideoAnswer answer) {
             if (answer == null) {
                 return new ReviewedQuestion(
                         question.getSeq(),
                         question.getQuestion(),
+                        null,
                         null,
                         null
                 );
@@ -48,8 +51,9 @@ public record VideoReportResponse(
             return new ReviewedQuestion(
                     question.getSeq(),
                     question.getQuestion(),
-                    answer.getReview().transcript(),
-                    answer.getReview().improvedAnswer()
+                    answer.getReview() == null ? null : answer.getReview().transcript(),
+                    answer.getReview() == null ? null : answer.getReview().improvedAnswer(),
+                    answer.getStatus()
             );
         }
     }

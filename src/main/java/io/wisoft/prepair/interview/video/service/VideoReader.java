@@ -76,6 +76,7 @@ public class VideoReader {
     /** 답변
      * 1. getAnswer : 세션 정보와 함께 답변 조회
      * 2. getReviewedAnswers : 평가가 완료된 답변을 질문 순서대로 조회
+     * 3. getSubmittedAnswers : 제출된 전체 답변을 질문 순서대로 조회
      */
     public VideoAnswer getAnswer(UUID answerId) {
         return answerRepository.findWithSession(answerId)
@@ -90,6 +91,10 @@ public class VideoReader {
         }
 
         return answers;
+    }
+
+    public List<VideoAnswer> getSubmittedAnswers(UUID sessionId) {
+        return answerRepository.findAllByVideoSessionIdOrderBySeqAsc(sessionId);
     }
 
     /** 리포트

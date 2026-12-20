@@ -14,7 +14,6 @@ import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Objects;
 import java.util.regex.Pattern;
 
 @Component
@@ -143,11 +142,26 @@ public class AnswerAggregator {
     }
 
     private List<Filler> toFillers(List<AnswerReview> reviews) {
+        // 01. 분석 여부 확인 | 무음을 제외하고 말버릇 분석에 성공한 답변이 없으면 분석 불가 처리
+        if (reviews.stream()
+                .filter(review -> !review.words().isEmpty())
+                .allMatch(review -> review.fillerIndexes() == null)) {
+            return null;
+        }
+
         Map<String, Integer> countByWord = new LinkedHashMap<>();
 
         for (AnswerReview review : reviews) {
-            for (int index : Objects.requireNonNullElse(review.fillerIndexes(), List.<Integer>of())) {
-                String word = review.words().get(index).word().replaceAll(PUNCTUATION, "");
+            if (review.fillerIndexes() == null) {
+                continue;
+            }
+
+            for (int index : review.fillerIndexes()) {
+                String word = review.words()
+                        .get(index)
+                        .word()
+                        .replaceAll(PUNCTUATION, "");
+
                 countByWord.merge(word, 1, Integer::sum);
             }
         }

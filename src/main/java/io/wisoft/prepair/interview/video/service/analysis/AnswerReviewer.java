@@ -8,7 +8,6 @@ import io.wisoft.prepair.interview.external.gemini.client.GeminiSttClient;
 import io.wisoft.prepair.interview.external.gemini.dto.GeneratedTranscript;
 import io.wisoft.prepair.interview.external.openai.client.OpenAiFillerClient;
 import io.wisoft.prepair.interview.external.openai.client.OpenAiVideoFeedbackClient;
-import io.wisoft.prepair.interview.external.openai.dto.GeneratedFillers;
 import io.wisoft.prepair.interview.external.openai.dto.GeneratedVideoFeedback;
 import io.wisoft.prepair.interview.external.storage.MediaFile;
 import io.wisoft.prepair.interview.external.storage.S3Keys;
@@ -77,10 +76,15 @@ public class AnswerReviewer {
                     .map(GeneratedTranscript.Word::word)
                     .toList();
 
-            GeneratedFillers fillers = fillerClient.generate(words);
+            List<Integer> fillerIndexes = null;
+            try {
+                fillerIndexes = fillerClient.generate(words);
+            } catch (Exception e) {
+                log.warn("[화상 면접] 말버릇 판별 실패: answerId={}", answerId, e);
+            }
 
             // 08. 결과 저장 | 스크립트·단어별 시각·평가·군말 번호를 저장하고 DONE 처리
-            videoWriter.completeAnswer(answerId, toReview(stt, feedback, fillers));
+            videoWriter.completeAnswer(answerId, toReview(stt, feedback, fillerIndexes));
 
         } catch (Exception e) {
             // 09. 실패 | 예외를 다시 던져 SQS가 재시도하고, 3번 실패하면 DLQ로 보냄
@@ -97,7 +101,7 @@ public class AnswerReviewer {
         videoWriter.failAnswer(answerId);
     }
 
-    private AnswerReview toReview(GeneratedTranscript stt, GeneratedVideoFeedback feedback, GeneratedFillers fillers) {
+    private AnswerReview toReview(GeneratedTranscript stt, GeneratedVideoFeedback feedback, List<Integer> fillerIndexes) {
         List<AnswerWord> words = stt.words().stream()
                 .map(word -> new AnswerWord(word.word(), word.start(), word.end()))
                 .toList();
@@ -105,7 +109,7 @@ public class AnswerReviewer {
         return new AnswerReview(
                 stt.transcript(),
                 words,
-                fillers.indexes(),
+                fillerIndexes,
                 feedback.guide().strip(),
                 feedback.improvedAnswer().strip()
         );

@@ -17,7 +17,7 @@ public class OpenAiFillerClient {
     private final OpenAiChat openAiChat;
     private final FillerPrompt fillerPrompt;
 
-    public GeneratedFillers generate(List<String> words) {
+    public List<Integer> generate(List<String> words) {
         GeneratedFillers fillers = openAiChat.call(
                 CallType.FILLER,
                 fillerPrompt.system(),
@@ -25,12 +25,10 @@ public class OpenAiFillerClient {
                 new ParameterizedTypeReference<>() {
                 });
 
-        List<Integer> indexes = fillers.indexes().stream()
+        return fillers.indexes().stream()
                 .filter(index -> index != null && index >= 0 && index < words.size())
                 .distinct()
                 .toList();
-
-        return new GeneratedFillers(indexes);
     }
 }
 

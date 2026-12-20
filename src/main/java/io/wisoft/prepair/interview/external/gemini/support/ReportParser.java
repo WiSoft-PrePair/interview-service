@@ -22,7 +22,6 @@ public class ReportParser {
     public GeneratedReport parse(String json) {
         // 01. 변환 | JSON 글자를 객체로
         GeneratedReport report;
-
         try {
             report = converter.convert(json);
         } catch (JacksonException e) {
@@ -30,17 +29,20 @@ public class ReportParser {
             throw new BusinessException(ErrorCode.GEMINI_INVALID_RESPONSE, e);
         }
 
-        // 02. 검증 | 시선 9칸·음수 없음, 점수 0~100, 총평 비어 있지 않음
+        // 02. 핵심 평가 검증 | 점수와 총평이 유효하지 않으면 리포트 재시도
+        if (report.score() < 0 || report.score() > 100
+                || !StringUtils.hasText(report.summary())) {
+            log.warn("[Gemini] 리포트 점수·총평 검증 실패");
+            throw new BusinessException(ErrorCode.GEMINI_INVALID_RESPONSE);
+        }
+
+        // 03. 시선 검증 | 시선이 유효하지 않아도 점수와 총평 유지
         List<Integer> gaze = report.gaze();
 
-        boolean invalid = gaze == null || gaze.size() != GAZE_SIZE
-                || gaze.stream().anyMatch(value -> value == null || value < 0)
-                || report.score() < 0 || report.score() > 100
-                || !StringUtils.hasText(report.summary());
-
-        if (invalid) {
-            log.warn("[Gemini] 리포트 응답 검증 실패");
-            throw new BusinessException(ErrorCode.GEMINI_INVALID_RESPONSE);
+        if (gaze == null || gaze.size() != GAZE_SIZE
+                || gaze.stream().anyMatch(value -> value == null || value < 0)) {
+            log.warn("[Gemini] 리포트 시선 검증 실패");
+            return new GeneratedReport(null, report.score(), report.summary());
         }
 
         return report;

@@ -47,7 +47,7 @@ public class OutboxSender {
             log.info("[Outbox] SQS 전송 완료: outboxId={}, type={}, aggregateId={}",
                     outbox.getId(), type, outbox.getAggregateId());
         } catch (Exception e) {
-            outbox.deferRetry(now);
+            outbox.deferRetry(Instant.now());
             log.warn("[Outbox] SQS 전송 실패: outboxId={}, type={}, attempt={}, nextAttemptAt={}",
                     outbox.getId(), type, outbox.getAttemptCount(), outbox.getNextAttemptAt(), e);
         }

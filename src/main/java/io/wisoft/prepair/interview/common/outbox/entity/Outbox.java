@@ -5,13 +5,17 @@ import jakarta.persistence.*;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
+import org.hibernate.annotations.ColumnDefault;
 
+import java.time.Instant;
 import java.util.UUID;
 
 @Entity
 @Getter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 public class Outbox extends BaseTimeEntity {
+
+    private static final long RETRY_DELAY_SECONDS = 30;
 
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
@@ -28,6 +32,12 @@ public class Outbox extends BaseTimeEntity {
     @Column(nullable = false)
     private OutboxStatus status = OutboxStatus.PENDING;
 
+    @ColumnDefault("0")
+    @Column(nullable = false)
+    private int attemptCount;
+
+    private Instant nextAttemptAt;
+
     public Outbox(OutboxType type, UUID aggregateId) {
         this.type = type;
         this.aggregateId = aggregateId;
@@ -35,5 +45,10 @@ public class Outbox extends BaseTimeEntity {
 
     public void markSent() {
         this.status = OutboxStatus.SENT;
+    }
+
+    public void deferRetry(Instant now) {
+        this.attemptCount++;
+        this.nextAttemptAt = now.plusSeconds(RETRY_DELAY_SECONDS);
     }
 }

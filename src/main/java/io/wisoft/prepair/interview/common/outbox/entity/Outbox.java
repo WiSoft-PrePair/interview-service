@@ -43,10 +43,6 @@ public class Outbox extends BaseTimeEntity {
         this.aggregateId = aggregateId;
     }
 
-    public void markSent() {
-        this.status = OutboxStatus.SENT;
-    }
-
     public void deferRetry(Instant now) {
         this.attemptCount++;
         this.nextAttemptAt = now.plusSeconds(RETRY_DELAY_SECONDS);

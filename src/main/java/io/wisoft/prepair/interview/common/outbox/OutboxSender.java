@@ -42,10 +42,10 @@ public class OutboxSender {
 
         Outbox outbox = outboxes.getFirst();
         try {
-            sqsTemplate.send(
-                    queueOf(type), outbox.getAggregateId().toString()
-            );
-            outbox.markSent();
+            sqsTemplate.send(queueOf(type), outbox.getAggregateId().toString());
+            outboxRepository.delete(outbox);
+            log.info("[Outbox] SQS 전송 완료: outboxId={}, type={}, aggregateId={}",
+                    outbox.getId(), type, outbox.getAggregateId());
         } catch (Exception e) {
             outbox.deferRetry(now);
             log.warn("[Outbox] SQS 전송 실패: outboxId={}, type={}, attempt={}, nextAttemptAt={}",

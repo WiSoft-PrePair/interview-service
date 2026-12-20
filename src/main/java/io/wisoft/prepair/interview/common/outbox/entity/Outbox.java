@@ -12,6 +12,13 @@ import java.util.UUID;
 
 @Entity
 @Getter
+@Table(
+        name = "outbox",
+        indexes = @Index(
+                name = "idx_outbox_type_created_at",
+                columnList = "type, created_at"
+        )
+)
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 public class Outbox extends BaseTimeEntity {
 

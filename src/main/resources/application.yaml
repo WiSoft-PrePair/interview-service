@@ -22,6 +22,15 @@ spring:
     aws:
       region:
         static: ${AWS_REGION:ap-northeast-2}
+      sqs:
+        api-call-timeout: 30s
+        max-attempts: 2
+        listener:
+          poll-timeout: 10s
+        review-queue: ${SQS_REVIEW_QUEUE}
+        report-queue: ${SQS_REPORT_QUEUE}
+        review-dlq: ${SQS_REVIEW_DLQ}
+        report-dlq: ${SQS_REPORT_DLQ}
 
   ai:
     openai:
@@ -74,11 +83,6 @@ aws:
     head-timeout: 10s
     audio-timeout: 30s
     video-timeout: 30s
-  sqs:
-    review-queue: ${SQS_REVIEW_QUEUE}
-    report-queue: ${SQS_REPORT_QUEUE}
-    review-dlq: ${SQS_REVIEW_DLQ}
-    report-dlq: ${SQS_REPORT_DLQ}
   cloudfront:
     url: https://prepair.woomin.dev
 

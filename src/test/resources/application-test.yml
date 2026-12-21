@@ -9,6 +9,10 @@ spring:
       sqs:
         listener:
           auto-startup: false
+        review-queue: test-video-review
+        report-queue: test-video-report
+        review-dlq: test-video-review-dlq
+        report-dlq: test-video-report-dlq
 
 ### 외부 서비스 (멤버·OpenAI) ###
 external:
@@ -31,10 +35,5 @@ admin:
 aws:
   s3:
     bucket: test-dummy-bucket
-  sqs:
-    review-queue: test-video-review
-    report-queue: test-video-report
-    review-dlq: test-video-review-dlq
-    report-dlq: test-video-report-dlq
   cloudfront:
     url: https://test.example.com

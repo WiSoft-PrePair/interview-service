@@ -22,10 +22,10 @@ public class OutboxSender {
     private final SqsTemplate sqsTemplate;
     private final OutboxRepository outboxRepository;
 
-    @Value("${aws.sqs.review-queue}")
+    @Value("${spring.cloud.aws.sqs.review-queue}")
     private String reviewQueue;
 
-    @Value("${aws.sqs.report-queue}")
+    @Value("${spring.cloud.aws.sqs.report-queue}")
     private String reportQueue;
 
     @Transactional

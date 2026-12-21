@@ -25,9 +25,11 @@ import java.util.concurrent.atomic.AtomicReference;
 public class OpenAiChat {
 
     private final ChatClient chatClient;
+    private final OpenAiChatProperties properties;
 
-    public OpenAiChat(ChatClient.Builder builder) {
+    public OpenAiChat(ChatClient.Builder builder, OpenAiChatProperties properties) {
         this.chatClient = builder.build();
+        this.properties = properties;
     }
 
     public <T> T call(CallType type, String system, String user, ParameterizedTypeReference<T> responseType) {
@@ -35,7 +37,8 @@ public class OpenAiChat {
 
         try {
             // 01. 호출 | 형식을 지정하고 응답을 객체로 받음
-            ResponseEntity<ChatResponse, T> result = prompt(OpenAiChatOptions.builder().timeout(type.getTimeout()), system, user)
+            ResponseEntity<ChatResponse, T> result = prompt(
+                    OpenAiChatOptions.builder().timeout(properties.timeoutOf(type)), system, user)
                     .call()
                     .responseEntity(responseType, ChatClient.EntityParamSpec::useProviderStructuredOutput);
 
@@ -67,7 +70,9 @@ public class OpenAiChat {
         AtomicReference<Usage> usage = new AtomicReference<>(new EmptyUsage());
 
         // 02. 호출 | 조각 글자만 흘려보내고, 끝나면 기록, 실패하면 BusinessException
-        return prompt(OpenAiChatOptions.builder().timeout(type.getTimeout()).outputSchema(schema), system, user)
+        return prompt(OpenAiChatOptions.builder()
+                        .timeout(properties.timeoutOf(type))
+                        .outputSchema(schema), system, user)
                 .stream()
                 .chatResponse()
                 .doOnNext(response -> usage.set(response.getMetadata().getUsage()))

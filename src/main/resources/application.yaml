@@ -35,6 +35,12 @@ spring:
         model: gpt-6.2-sol
         timeout: 60s
         max-retries: 1
+        timeouts:
+          feedback: 20s
+          video-feedback: 60s
+          filler: 30s
+          question: 120s
+          compare: 120s
 
 ### 외부 서비스 (Member·Gemini) ###
 external:

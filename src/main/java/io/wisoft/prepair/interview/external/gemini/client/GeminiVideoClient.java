@@ -1,10 +1,7 @@
 package io.wisoft.prepair.interview.external.gemini.client;
 
 import com.google.genai.Client;
-import com.google.genai.types.Content;
-import com.google.genai.types.GenerateContentConfig;
-import com.google.genai.types.GenerateContentResponse;
-import com.google.genai.types.Part;
+import com.google.genai.types.*;
 import io.wisoft.prepair.interview.external.gemini.dto.GeneratedReport;
 import io.wisoft.prepair.interview.external.gemini.dto.ReportInput;
 import io.wisoft.prepair.interview.external.gemini.prompt.ReportPrompt;
@@ -13,6 +10,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
+import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -27,6 +25,9 @@ public class GeminiVideoClient {
     @Value("${external.gemini.video.model}")
     private String model;
 
+    @Value("${external.gemini.video.report-timeout}")
+    private Duration reportTimeout;
+
     public GeneratedReport generate(List<ReportInput> inputs) {
         List<Part> parts = new ArrayList<>();
 
@@ -38,6 +39,9 @@ public class GeminiVideoClient {
         }
 
         GenerateContentConfig config = GenerateContentConfig.builder()
+                .httpOptions(HttpOptions.builder()
+                        .timeout(Math.toIntExact(reportTimeout.toMillis()))
+                        .build())
                 .systemInstruction(Content.fromParts(Part.fromText(reportPrompt.system())))
                 .responseMimeType("application/json")
                 .responseJsonSchema(reportPrompt.schema())

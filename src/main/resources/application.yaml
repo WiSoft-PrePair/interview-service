@@ -44,11 +44,17 @@ external:
 
   gemini:
     api-key: ${GEMINI_API_KEY}
-    timeout: 300s
+    max-attempts: 2
     stt:
       model: gemini-3.5-transcribe
+      timeout: 300s
     video:
       model: gemini-3.5-flash-lite
+      upload-timeout: 300s
+      status-timeout: 300s
+      report-timeout: 300s
+      poll-interval: 5s
+      max-polls: 24
 
 ### 관리자 API (/api/interviews/admin/**) ###
 admin:

@@ -18,11 +18,11 @@ public class VideoReportScheduler {
 
     @Scheduled(fixedDelayString = "${scheduler.video-report-delay}")
     public void execute() {
-        // 01. 리포트를 생성할 세션 조회 | 면접 세션 DONE, 리포트 PENDING, 제출한 답변 모두 DONE 또는 FAILED
+        // 01. 리포트 처리 대상 조회 | 제출한 답변의 평가가 모두 끝난 세션
         List<UUID> sessionIds = videoReader.getReportTargetIds();
 
         for (UUID sessionId : sessionIds) {
-            // 02. 리포트 시작 | PENDING일 때만 GENERATING으로 바꾸고 생성 작업을 Outbox에 등록
+            // 02. 리포트 처리 | 평가 완료 답변이 있으면 생성하고 없으면 실패 처리
             videoWriter.startReport(sessionId);
         }
     }

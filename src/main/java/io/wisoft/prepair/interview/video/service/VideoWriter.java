@@ -102,11 +102,21 @@ public class VideoWriter {
 
     /**
      * 리포트
-     * 1. startReport : PENDING을 GENERATING으로 변경하고 생성 작업을 Outbox에 등록
+     * 1. startReport : 평가 완료 답변이 있으면 생성 작업을 등록하고 없으면 FAILED로 변경
      * 2. completeReport : 생성 중인 리포트의 결과를 저장하고 DONE으로 변경
      * 3. failReport : 생성 중인 리포트를 FAILED로 변경
      */
     public void startReport(UUID sessionId) {
+        boolean hasReviewedAnswer = answerRepository
+                .existsByVideoSessionIdAndStatus(sessionId, VideoAnswerStatus.DONE);
+
+        if (!hasReviewedAnswer) {
+            sessionRepository.markReportStatus(
+                    sessionId, VideoReportStatus.PENDING, VideoReportStatus.FAILED, Instant.now()
+            );
+            return;
+        }
+
         int updated = sessionRepository.markReportStatus(
                 sessionId, VideoReportStatus.PENDING, VideoReportStatus.GENERATING, Instant.now()
         );

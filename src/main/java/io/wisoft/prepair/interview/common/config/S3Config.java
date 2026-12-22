@@ -12,10 +12,15 @@ import software.amazon.awssdk.services.s3.presigner.S3Presigner;
 public class S3Config {
 
     @Bean
-    public S3Client s3Client(@Value("${spring.cloud.aws.region.static}") String region) {
+    public S3Client s3Client(
+            @Value("${spring.cloud.aws.region.static}") String region,
+            @Value("${aws.s3.max-attempts}") int maxAttempts
+    ) {
         return S3Client.builder()
                 .credentialsProvider(DefaultCredentialsProvider.builder().build())
                 .region(Region.of(region))
+                .overrideConfiguration(config -> config
+                        .retryStrategy(retry -> retry.maxAttempts(maxAttempts)))
                 .build();
     }
 

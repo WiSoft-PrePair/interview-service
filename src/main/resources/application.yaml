@@ -22,6 +22,15 @@ spring:
     aws:
       region:
         static: ${AWS_REGION:ap-northeast-2}
+      sqs:
+        api-call-timeout: 30s
+        max-attempts: 2
+        listener:
+          poll-timeout: 10s
+        review-queue: ${SQS_REVIEW_QUEUE}
+        report-queue: ${SQS_REPORT_QUEUE}
+        review-dlq: ${SQS_REVIEW_DLQ}
+        report-dlq: ${SQS_REPORT_DLQ}
 
   ai:
     openai:
@@ -29,12 +38,18 @@ spring:
       embedding:
         model: text-embedding-3-small
         dimensions: 1536
-        timeout: 30s
+        timeout: 5s
         max-retries: 1
       chat:
         model: gpt-6.2-sol
         timeout: 60s
         max-retries: 1
+        timeouts:
+          feedback: 15s
+          video-feedback: 15s
+          filler: 10s
+          question: 65s
+          compare: 15s
 
 ### 외부 서비스 (Member·Gemini) ###
 external:
@@ -44,11 +59,17 @@ external:
 
   gemini:
     api-key: ${GEMINI_API_KEY}
-    timeout: 300s
+    max-attempts: 2
     stt:
       model: gemini-3.5-transcribe
+      timeout: 20s
     video:
       model: gemini-3.5-flash-lite
+      upload-timeout: 10s
+      status-timeout: 5s
+      report-timeout: 40s
+      poll-interval: 5s
+      max-polls: 20
 
 ### 관리자 API (/api/interviews/admin/**) ###
 admin:
@@ -58,11 +79,10 @@ admin:
 aws:
   s3:
     bucket: ${S3_BUCKET}
-  sqs:
-    review-queue: ${SQS_REVIEW_QUEUE}
-    report-queue: ${SQS_REPORT_QUEUE}
-    review-dlq: ${SQS_REVIEW_DLQ}
-    report-dlq: ${SQS_REPORT_DLQ}
+    max-attempts: 2
+    head-timeout: 5s
+    audio-timeout: 10s
+    video-timeout: 5s
   cloudfront:
     url: https://prepair.woomin.dev
 

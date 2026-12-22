@@ -38,7 +38,7 @@ public class AnswerReviewer {
     private final OpenAiVideoFeedbackClient feedbackClient;
     private final OpenAiFillerClient fillerClient;
 
-    @SqsListener("${aws.sqs.review-queue}")
+    @SqsListener("${spring.cloud.aws.sqs.review-queue}")
     public void review(String message) {
         UUID answerId = UUID.fromString(message);
 
@@ -93,7 +93,7 @@ public class AnswerReviewer {
         }
     }
 
-    @SqsListener("${aws.sqs.review-dlq}")
+    @SqsListener("${spring.cloud.aws.sqs.review-dlq}")
     public void fail(String message) {
         UUID answerId = UUID.fromString(message);
 

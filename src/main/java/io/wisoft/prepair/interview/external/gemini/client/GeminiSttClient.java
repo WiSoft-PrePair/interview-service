@@ -21,7 +21,7 @@ public class GeminiSttClient {
 
     private static final String LANGUAGE = "ko-KR";
 
-    private final Client client;
+    private final Client sttClient;
     private final SttParser sttParser;
 
     @Value("${external.gemini.stt.model}")
@@ -47,7 +47,7 @@ public class GeminiSttClient {
                 .generationConfig(GenerationConfig.builder().transcriptionConfig(config).build())
                 .build();
 
-        Interaction interaction = client.interactions
+        Interaction interaction = sttClient.interactions
                 .create(CreateInteractionRequestBody.of(request))
                 .interaction()
                 .orElseThrow(() -> new BusinessException(ErrorCode.GEMINI_INVALID_RESPONSE));

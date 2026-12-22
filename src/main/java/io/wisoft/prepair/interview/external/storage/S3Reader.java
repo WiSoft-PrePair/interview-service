@@ -7,6 +7,8 @@ import software.amazon.awssdk.core.ResponseInputStream;
 import software.amazon.awssdk.services.s3.S3Client;
 import software.amazon.awssdk.services.s3.model.*;
 
+import java.time.Duration;
+
 @Component
 @RequiredArgsConstructor
 public class S3Reader {
@@ -17,6 +19,15 @@ public class S3Reader {
 
     @Value("${aws.s3.bucket}")
     private String bucket;
+
+    @Value("${aws.s3.head-timeout}")
+    private Duration headTimeout;
+
+    @Value("${aws.s3.audio-timeout}")
+    private Duration audioTimeout;
+
+    @Value("${aws.s3.video-timeout}")
+    private Duration videoTimeout;
 
     public boolean exists(String key) {
         try {
@@ -37,6 +48,7 @@ public class S3Reader {
         byte[] bytes = s3Client.getObjectAsBytes(GetObjectRequest.builder()
                 .bucket(bucket)
                 .key(key)
+                .overrideConfiguration(config -> config.apiCallTimeout(audioTimeout))
                 .build()).asByteArrayUnsafe();
 
         return new MediaFile(bytes, head.contentType());
@@ -46,6 +58,7 @@ public class S3Reader {
         return s3Client.headObject(HeadObjectRequest.builder()
                 .bucket(bucket)
                 .key(key)
+                .overrideConfiguration(config -> config.apiCallTimeout(headTimeout))
                 .build());
     }
 
@@ -53,6 +66,7 @@ public class S3Reader {
         ResponseInputStream<GetObjectResponse> content = s3Client.getObject(GetObjectRequest.builder()
                 .bucket(bucket)
                 .key(key)
+                .overrideConfiguration(config -> config.apiCallTimeout(videoTimeout))
                 .build());
 
         GetObjectResponse response = content.response();

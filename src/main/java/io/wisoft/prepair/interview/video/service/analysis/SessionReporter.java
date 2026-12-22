@@ -39,7 +39,7 @@ public class SessionReporter {
     private final GeminiFileClient fileClient;
     private final GeminiVideoClient videoClient;
 
-    @SqsListener("${aws.sqs.report-queue}")
+    @SqsListener("${spring.cloud.aws.sqs.report-queue}")
     public void report(String message) {
         UUID sessionId = UUID.fromString(message);
 
@@ -90,7 +90,7 @@ public class SessionReporter {
         }
     }
 
-    @SqsListener("${aws.sqs.report-dlq}")
+    @SqsListener("${spring.cloud.aws.sqs.report-dlq}")
     public void fail(String message) {
         UUID sessionId = UUID.fromString(message);
 

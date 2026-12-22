@@ -18,7 +18,7 @@ import java.util.List;
 @RequiredArgsConstructor
 public class GeminiVideoClient {
 
-    private final Client client;
+    private final Client videoClient;
     private final ReportPrompt reportPrompt;
     private final ReportParser reportParser;
 
@@ -47,7 +47,7 @@ public class GeminiVideoClient {
                 .responseJsonSchema(reportPrompt.schema())
                 .build();
 
-        GenerateContentResponse response = client.models.generateContent(
+        GenerateContentResponse response = videoClient.models.generateContent(
                 model, Content.fromParts(parts.toArray(Part[]::new)), config
         );
 

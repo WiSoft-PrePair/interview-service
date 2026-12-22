@@ -13,16 +13,29 @@ import java.time.Duration;
 public class GeminiConfig {
 
     @Bean
-    public Client geminiClient(
+    public Client sttClient(
             @Value("${external.gemini.api-key}") String apiKey,
-            @Value("${external.gemini.stt.timeout}") Duration sttTimeout,
+            @Value("${external.gemini.stt.timeout}") Duration timeout,
             @Value("${external.gemini.max-attempts}") int maxAttempts
     ) {
+        return createClient(apiKey, timeout, maxAttempts);
+    }
+
+    @Bean
+    public Client videoClient(
+            @Value("${external.gemini.api-key}") String apiKey,
+            @Value("${external.gemini.video.upload-timeout}") Duration timeout,
+            @Value("${external.gemini.max-attempts}") int maxAttempts
+    ) {
+        return createClient(apiKey, timeout, maxAttempts);
+    }
+
+    private Client createClient(String apiKey, Duration timeout, int maxAttempts) {
         return Client.builder()
                 .apiKey(apiKey)
                 .httpOptions(HttpOptions.builder()
                         .apiVersion("v1beta")
-                        .timeout(Math.toIntExact(sttTimeout.toMillis()))
+                        .timeout(Math.toIntExact(timeout.toMillis()))
                         .retryOptions(HttpRetryOptions.builder()
                                 .attempts(maxAttempts)
                                 .build())

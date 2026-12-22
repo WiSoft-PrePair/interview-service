@@ -28,10 +28,7 @@ public class GeminiFileClient {
     @Value("${external.gemini.video.status-timeout}")
     private Duration statusTimeout;
 
-    @Value("${external.gemini.video.upload-timeout}")
-    private Duration uploadTimeout;
-
-    private final Client client;
+    private final Client videoClient;
 
     public GeminiFile upload(MediaStream mediaStream) {
         File file = send(mediaStream);
@@ -45,7 +42,7 @@ public class GeminiFileClient {
 
 
         for (int i = 0; i < maxPolls; i++) {
-            file = client.files.get(name, config);
+            file = videoClient.files.get(name, config);
             FileState.Known state = file.state().orElseThrow().knownEnum();
 
             if (state == FileState.Known.ACTIVE) {
@@ -68,14 +65,11 @@ public class GeminiFileClient {
 
     private File send(MediaStream mediaStream) {
         UploadFileConfig config = UploadFileConfig.builder()
-                .httpOptions(HttpOptions.builder()
-                        .timeout(Math.toIntExact(uploadTimeout.toMillis()))
-                        .build())
                 .mimeType(mediaStream.type())
                 .build();
 
         try (InputStream content = new FullReadInputStream(mediaStream.content())) {
-            return client.files.upload(content, mediaStream.size(), config);
+            return videoClient.files.upload(content, mediaStream.size(), config);
         } catch (IOException e) {
             throw new BusinessException(ErrorCode.GEMINI_API_ERROR, e);
         }

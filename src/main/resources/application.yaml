@@ -38,18 +38,18 @@ spring:
       embedding:
         model: text-embedding-3-small
         dimensions: 1536
-        timeout: 30s
+        timeout: 5s
         max-retries: 1
       chat:
         model: gpt-6.2-sol
         timeout: 60s
         max-retries: 1
         timeouts:
-          feedback: 20s
-          video-feedback: 60s
-          filler: 30s
-          question: 120s
-          compare: 120s
+          feedback: 15s
+          video-feedback: 15s
+          filler: 10s
+          question: 65s
+          compare: 15s
 
 ### 외부 서비스 (Member·Gemini) ###
 external:
@@ -62,14 +62,14 @@ external:
     max-attempts: 2
     stt:
       model: gemini-3.5-transcribe
-      timeout: 300s
+      timeout: 20s
     video:
       model: gemini-3.5-flash-lite
-      upload-timeout: 300s
-      status-timeout: 300s
-      report-timeout: 300s
+      upload-timeout: 10s
+      status-timeout: 5s
+      report-timeout: 40s
       poll-interval: 5s
-      max-polls: 24
+      max-polls: 20
 
 ### 관리자 API (/api/interviews/admin/**) ###
 admin:
@@ -80,9 +80,9 @@ aws:
   s3:
     bucket: ${S3_BUCKET}
     max-attempts: 2
-    head-timeout: 10s
-    audio-timeout: 30s
-    video-timeout: 30s
+    head-timeout: 5s
+    audio-timeout: 10s
+    video-timeout: 5s
   cloudfront:
     url: https://prepair.woomin.dev
 

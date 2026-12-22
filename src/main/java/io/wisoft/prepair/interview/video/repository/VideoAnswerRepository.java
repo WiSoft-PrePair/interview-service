@@ -1,6 +1,7 @@
 package io.wisoft.prepair.interview.video.repository;
 
 import io.wisoft.prepair.interview.video.entity.VideoAnswer;
+import io.wisoft.prepair.interview.video.entity.enums.VideoAnswerStatus;
 import jakarta.persistence.LockModeType;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Lock;
@@ -38,6 +39,9 @@ public interface VideoAnswerRepository extends JpaRepository<VideoAnswer, UUID> 
 
     // 답변 존재 여부 | 해당 세션에 제출된 답변 확인
     boolean existsByVideoSessionId(UUID sessionId);
+
+    // 답변 상태 확인 | 해당 세션에 지정한 상태의 답변이 있는지 확인
+    boolean existsByVideoSessionIdAndStatus(UUID sessionId, VideoAnswerStatus status);
 
     // 완료 답변 | 세션의 DONE 답변을 세션과 함께, seq 순
     @Query("""

@@ -2,6 +2,7 @@ package io.wisoft.prepair.interview.external.gemini.client;
 
 import com.google.genai.Client;
 import com.google.genai.types.*;
+import datadog.trace.api.Trace;
 import io.wisoft.prepair.interview.common.exception.BusinessException;
 import io.wisoft.prepair.interview.common.exception.ErrorCode;
 import io.wisoft.prepair.interview.external.gemini.dto.GeminiFile;
@@ -30,19 +31,30 @@ public class GeminiFileClient {
 
     private final Client videoClient;
 
+    @Trace(
+            operationName = "video.report",
+            resourceName = "video.report.media_upload"
+    )
     public GeminiFile upload(MediaStream mediaStream) {
         File file = send(mediaStream);
         String name = file.name().orElseThrow();
 
+        return waitUntilActive(name);
+    }
+
+    @Trace(
+            operationName = "video.report",
+            resourceName = "video.report.media_wait"
+    )
+    private GeminiFile waitUntilActive(String name) {
         GetFileConfig config = GetFileConfig.builder()
                 .httpOptions(HttpOptions.builder()
                         .timeout(Math.toIntExact(statusTimeout.toMillis()))
                         .build())
                 .build();
 
-
         for (int i = 0; i < maxPolls; i++) {
-            file = videoClient.files.get(name, config);
+            File file = videoClient.files.get(name, config);
             FileState.Known state = file.state().orElseThrow().knownEnum();
 
             if (state == FileState.Known.ACTIVE) {
@@ -63,6 +75,10 @@ public class GeminiFileClient {
         throw new BusinessException(ErrorCode.GEMINI_FILE_FAILED);
     }
 
+    @Trace(
+            operationName = "video.report",
+            resourceName = "video.report.media_send"
+    )
     private File send(MediaStream mediaStream) {
         UploadFileConfig config = UploadFileConfig.builder()
                 .mimeType(mediaStream.type())

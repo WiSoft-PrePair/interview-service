@@ -1,5 +1,6 @@
 package io.wisoft.prepair.interview.video.service.analysis;
 
+import datadog.trace.api.Trace;
 import io.awspring.cloud.sqs.annotation.SqsListener;
 import io.wisoft.prepair.interview.video.entity.VideoSession;
 import io.wisoft.prepair.interview.video.entity.enums.VideoReportStatus;
@@ -56,11 +57,7 @@ public class SessionReporter {
             }
 
             // 03. 영상 업로드 | S3 영상을 Gemini Files API로 전달하고 처리 완료(ACTIVE)까지 대기
-            List<GeminiFile> videos = answers.stream()
-                    .map(answer -> fileClient.upload(
-                            s3Reader.open(S3Keys.answerVideo(sessionId, answer.getSeq())))
-                    )
-                    .toList();
+            List<GeminiFile> videos = prepareVideos(sessionId, answers);
 
             // 04. 입력 구성 | 답변마다 질문·스크립트·영상을 하나로 묶음
             List<ReportInput> inputs = toInputs(answers, questions, videos);
@@ -96,6 +93,18 @@ public class SessionReporter {
 
         log.error("[화상 면접] 리포트 생성 재시도 소진, FAILED 처리: sessionId={}", sessionId);
         videoWriter.failReport(sessionId);
+    }
+
+    @Trace(
+            operationName = "video.report",
+            resourceName = "video.report.media_prepare"
+    )
+    private List<GeminiFile> prepareVideos(UUID sessionId, List<VideoAnswer> answers) {
+        return answers.stream()
+                .map(answer -> fileClient.upload(
+                        s3Reader.open(S3Keys.answerVideo(sessionId, answer.getSeq())))
+                )
+                .toList();
     }
 
     private List<ReportInput> toInputs(List<VideoAnswer> answers, List<VideoQuestion> questions, List<GeminiFile> videos) {

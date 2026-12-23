@@ -45,17 +45,18 @@ spring:
         timeout: 60s
         max-retries: 1
         timeouts:
-          feedback: 15s
-          video-feedback: 15s
+          feedback: 20s
+          video-feedback: 20s
           filler: 10s
-          question: 65s
-          compare: 15s
+          question: 60s
+          compare: 20s
 
 ### 외부 서비스 (Member·Gemini) ###
 external:
   member-service:
     url: ${MEMBER_SERVICE_URL}
     api-key: ${MEMBER_SERVICE_API_KEY}
+    timeout: 5s
 
   gemini:
     api-key: ${GEMINI_API_KEY}
@@ -67,9 +68,9 @@ external:
       model: gemini-3.5-flash-lite
       upload-timeout: 10s
       status-timeout: 5s
-      report-timeout: 40s
-      poll-interval: 5s
-      max-polls: 20
+      report-timeout: 30s
+      poll-interval: 2s
+      max-polls: 30
 
 ### 관리자 API (/api/interviews/admin/**) ###
 admin:

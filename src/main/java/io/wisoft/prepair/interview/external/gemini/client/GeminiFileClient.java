@@ -9,6 +9,7 @@ import io.wisoft.prepair.interview.external.gemini.dto.GeminiFile;
 import io.wisoft.prepair.interview.external.gemini.support.FullReadInputStream;
 import io.wisoft.prepair.interview.external.storage.MediaStream;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
@@ -16,6 +17,7 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.time.Duration;
 
+@Slf4j
 @Component
 @RequiredArgsConstructor
 public class GeminiFileClient {
@@ -66,12 +68,19 @@ public class GeminiFileClient {
             }
 
             if (state == FileState.Known.FAILED) {
-                break;
+                log.atWarn()
+                        .addKeyValue("fileName", name)
+                        .log("[Gemini] 영상 처리 실패");
+                throw new BusinessException(ErrorCode.GEMINI_FILE_FAILED);
             }
 
             sleep();
         }
 
+        log.atWarn()
+                .addKeyValue("fileName", name)
+                .addKeyValue("maxPolls", maxPolls)
+                .log("[Gemini] 영상 처리 실패 | 대기 시간 초과");
         throw new BusinessException(ErrorCode.GEMINI_FILE_FAILED);
     }
 

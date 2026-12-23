@@ -30,7 +30,11 @@ public class OutboxPublisher {
                 processed++;
             }
         } catch (Exception e) {
-            log.error("[Outbox] 발행 스케줄러 중단: type={}, processed={}", type, processed, e);
+            log.atError()
+                    .setCause(e)
+                    .addKeyValue("type", type)
+                    .addKeyValue("processed", processed)
+                    .log("[Outbox] 발행 중단 | 다음 주기에 재시도");
         }
     }
 }

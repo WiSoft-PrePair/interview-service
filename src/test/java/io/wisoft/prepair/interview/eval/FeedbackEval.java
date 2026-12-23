@@ -23,7 +23,9 @@ import tools.jackson.databind.json.JsonMapper;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.concurrent.TimeUnit;
 import java.util.stream.Collectors;
 
@@ -119,14 +121,14 @@ class FeedbackEval {
     ) {
         private static final String HEADER = "id,tag,type,highlights,dropped,summary_len,guide_len,duration_ms,input_tokens,output_tokens,error,사소한지적_없음,방향_적절,말투,틀린곳_짚음,메모";
 
-        // 결과 한 줄 | 버린 형광펜은 '형광펜 제외' 로그 수, 토큰은 'OpenAI 호출 완료' 로그의 인자에서
+        // 결과 한 줄 | 버린 형광펜은 '형광펜 제외' 로그 수, 토큰은 'OpenAI 호출 완료' 로그의 필드에서
         static Result of(Item item, Feedback feedback, long durationMs, List<ILoggingEvent> logs, String error) {
-            int dropped = (int) logs.stream().filter(e -> e.getFormattedMessage().startsWith("OpenAI 형광펜 제외")).count();
-            Object[] usage = logs.stream()
-                    .filter(e -> e.getMessage().startsWith("OpenAI 호출 완료"))
-                    .map(ILoggingEvent::getArgumentArray)
+            int dropped = (int) logs.stream().filter(e -> e.getFormattedMessage().startsWith("[OpenAI] 형광펜 제외")).count();
+            Map<String, Object> usage = new HashMap<>();
+            logs.stream()
+                    .filter(e -> e.getMessage().equals("[OpenAI] 호출 완료"))
                     .findFirst()
-                    .orElse(new Object[5]);
+                    .ifPresent(e -> e.getKeyValuePairs().forEach(pair -> usage.put(pair.key, pair.value)));
 
             return new Result(
                     item.id(), item.tag(), item.type(), item.answer(), feedback,
@@ -134,7 +136,7 @@ class FeedbackEval {
                     dropped,
                     feedback == null ? 0 : feedback.summary().length(),
                     feedback == null ? 0 : feedback.guide().length(),
-                    durationMs, usage[2], usage[3], error
+                    durationMs, usage.get("inputTokens"), usage.get("outputTokens"), error
             );
         }
 

@@ -49,7 +49,11 @@ public class AnswerReviewer {
 
             // 02. 중복 확인 | 같은 메시지가 와도 PENDING이 아니면 건너뜀
             if (answer.getStatus() != VideoAnswerStatus.PENDING) {
-                log.info("[화상 면접] 답변 리뷰 중복 수신, 처리 생략: answerId={}, status={}", answerId, answer.getStatus());
+                log.atInfo()
+                        .addKeyValue("answerId", answerId)
+                        .addKeyValue("sessionId", answer.getVideoSession().getId())
+                        .addKeyValue("answerStatus", answer.getStatus())
+                        .log("[화상 면접] 답변 분석 생략 | 이미 처리된 답변");
                 return;
             }
 
@@ -65,6 +69,10 @@ public class AnswerReviewer {
                         answerId,
                         new AnswerReview("", List.of(), List.of(), SILENT_GUIDE, null)
                 );
+                log.atInfo()
+                        .addKeyValue("answerId", answerId)
+                        .addKeyValue("sessionId", answer.getVideoSession().getId())
+                        .log("[화상 면접] 답변 분석 완료 | 무음 답변");
                 return;
             }
 
@@ -80,15 +88,26 @@ public class AnswerReviewer {
             try {
                 fillerIndexes = fillerClient.generate(words);
             } catch (Exception e) {
-                log.warn("[화상 면접] 말버릇 판별 실패: answerId={}", answerId, e);
+                log.atWarn()
+                        .setCause(e)
+                        .addKeyValue("answerId", answerId)
+                        .addKeyValue("sessionId", answer.getVideoSession().getId())
+                        .log("[화상 면접] 말버릇 분석 실패 | 해당 항목 제외");
             }
 
             // 08. 결과 저장 | 스크립트·단어별 시각·평가·군말 번호를 저장하고 DONE 처리
             videoWriter.completeAnswer(answerId, toReview(stt, feedback, fillerIndexes));
+            log.atInfo()
+                    .addKeyValue("answerId", answerId)
+                    .addKeyValue("sessionId", answer.getVideoSession().getId())
+                    .log("[화상 면접] 답변 분석 완료");
 
         } catch (Exception e) {
             // 09. 실패 | 예외를 다시 던져 SQS가 재시도하고, 3번 실패하면 DLQ로 보냄
-            log.warn("[화상 면접] 답변 리뷰 실패, 재시도 대기: answerId={}", answerId, e);
+            log.atWarn()
+                    .setCause(e)
+                    .addKeyValue("answerId", answerId)
+                    .log("[화상 면접] 답변 분석 실패");
             throw e;
         }
     }
@@ -97,8 +116,13 @@ public class AnswerReviewer {
     public void fail(String message) {
         UUID answerId = UUID.fromString(message);
 
-        log.error("[화상 면접] 답변 리뷰 재시도 소진, FAILED 처리: answerId={}", answerId);
-        videoWriter.failAnswer(answerId);
+        if (!videoWriter.failAnswer(answerId)) {
+            return;
+        }
+
+        log.atError()
+                .addKeyValue("answerId", answerId)
+                .log("[화상 면접] 답변 분석 최종 실패 | 재시도 소진");
     }
 
     private AnswerReview toReview(GeneratedTranscript stt, GeneratedVideoFeedback feedback, List<Integer> fillerIndexes) {

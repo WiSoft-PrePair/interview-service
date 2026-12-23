@@ -22,7 +22,7 @@ public class FeedbackParser {
         try {
             feedback = converter.convert(json);
         } catch (JacksonException e) {
-            log.warn("[OpenAI] 피드백 응답 변환 실패");
+            log.atWarn().log("[OpenAI] 피드백 응답 변환 실패");
             throw new BusinessException(ErrorCode.OPENAI_INVALID_RESPONSE, e);
         }
 
@@ -34,7 +34,7 @@ public class FeedbackParser {
                 || feedback.score() > 100;
 
         if (invalid) {
-            log.warn("[OpenAI] 피드백 응답 검증 실패");
+            log.atWarn().log("[OpenAI] 피드백 응답 검증 실패");
             throw new BusinessException(ErrorCode.OPENAI_INVALID_RESPONSE);
         }
 

@@ -55,9 +55,10 @@ public class OpenAiChat {
             throw apiError(type, start, e);
 
         } catch (JacksonException e) {
-            log.warn("[OpenAI] 응답 변환 실패: type={}, durationMs={}",
-                    type,
-                    TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - start));
+            log.atWarn()
+                    .addKeyValue("type", type)
+                    .addKeyValue("durationMs", elapsed(start))
+                    .log("[OpenAI] 응답 변환 실패");
             throw new BusinessException(ErrorCode.OPENAI_INVALID_RESPONSE, e);
         }
     }
@@ -71,8 +72,8 @@ public class OpenAiChat {
 
         // 02. 호출 | 조각 글자만 흘려보내고, 끝나면 기록, 실패하면 BusinessException
         return prompt(OpenAiChatOptions.builder()
-                        .timeout(properties.timeoutOf(type))
-                        .outputSchema(schema), system, user)
+                .timeout(properties.timeoutOf(type))
+                .outputSchema(schema), system, user)
                 .stream()
                 .chatResponse()
                 .doOnNext(response -> usage.set(response.getMetadata().getUsage()))
@@ -89,21 +90,27 @@ public class OpenAiChat {
     }
 
     private void logUsage(CallType type, long start, Usage usage) {
-        log.info("[OpenAI] 호출 완료: type={}, durationMs={}, inputTokens={}, outputTokens={}, reasoningTokens={}",
-                type,
-                TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - start),
-                usage.getPromptTokens(),
-                usage.getCompletionTokens(),
-                reasoningTokens(usage));
+        log.atInfo()
+                .addKeyValue("type", type)
+                .addKeyValue("durationMs", elapsed(start))
+                .addKeyValue("inputTokens", usage.getPromptTokens())
+                .addKeyValue("outputTokens", usage.getCompletionTokens())
+                .addKeyValue("reasoningTokens", reasoningTokens(usage))
+                .log("[OpenAI] 호출 완료");
     }
 
     private BusinessException apiError(CallType type, long start, OpenAIException e) {
-        log.warn("[OpenAI] 호출 실패: type={}, durationMs={}, error={}",
-                type,
-                TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - start),
-                e.getClass().getSimpleName());
+        log.atWarn()
+                .addKeyValue("type", type)
+                .addKeyValue("durationMs", elapsed(start))
+                .addKeyValue("error", e.getClass().getSimpleName())
+                .log("[OpenAI] 호출 실패");
 
         return new BusinessException(ErrorCode.OPENAI_API_ERROR, e);
+    }
+
+    private long elapsed(long start) {
+        return TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - start);
     }
 
     private Long reasoningTokens(Usage usage) {

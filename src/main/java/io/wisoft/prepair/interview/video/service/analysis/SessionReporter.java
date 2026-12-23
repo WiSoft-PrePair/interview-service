@@ -52,7 +52,10 @@ public class SessionReporter {
 
             // 02. 중복 확인 | 같은 메시지가 와도 GENERATING이 아니면 건너뜀
             if (session.getReportStatus() != VideoReportStatus.GENERATING) {
-                log.info("[화상 면접] 리포트 생성 중복 수신, 처리 생략: sessionId={}, status={}", sessionId, session.getReportStatus());
+                log.atInfo()
+                        .addKeyValue("sessionId", sessionId)
+                        .addKeyValue("reportStatus", session.getReportStatus())
+                        .log("[화상 면접] 리포트 생성 생략 | 이미 처리된 리포트");
                 return;
             }
 
@@ -79,10 +82,17 @@ public class SessionReporter {
             );
 
             videoWriter.completeReport(sessionId, sessionReport);
+            log.atInfo()
+                    .addKeyValue("sessionId", sessionId)
+                    .addKeyValue("answers", answers.size())
+                    .log("[화상 면접] 리포트 생성 완료");
 
         } catch (Exception e) {
             // 08. 실패 | 예외를 다시 던져 SQS가 재시도하고, 3번 실패하면 DLQ로 보냄
-            log.warn("[화상 면접] 리포트 생성 실패, 재시도 대기: sessionId={}", sessionId, e);
+            log.atWarn()
+                    .setCause(e)
+                    .addKeyValue("sessionId", sessionId)
+                    .log("[화상 면접] 리포트 생성 실패");
             throw e;
         }
     }
@@ -91,8 +101,13 @@ public class SessionReporter {
     public void fail(String message) {
         UUID sessionId = UUID.fromString(message);
 
-        log.error("[화상 면접] 리포트 생성 재시도 소진, FAILED 처리: sessionId={}", sessionId);
-        videoWriter.failReport(sessionId);
+        if (!videoWriter.failReport(sessionId)) {
+            return;
+        }
+
+        log.atError()
+                .addKeyValue("sessionId", sessionId)
+                .log("[화상 면접] 리포트 생성 최종 실패 | 재시도 소진");
     }
 
     @Trace(

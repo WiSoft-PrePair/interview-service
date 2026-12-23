@@ -27,13 +27,16 @@ public class AdminQuestionController {
             @RequestParam(required = false) Job job,
             @RequestParam @Min(1) @Max(50) int count
     ) {
-        log.info("[질문 풀] 생성 접수: job={}, countPerTag={}", job == null ? "ALL" : job, count);
-
         try {
             poolGenerator.execute(job, count);
         } catch (TaskRejectedException e) {
             throw new BusinessException(ErrorCode.QUESTION_POOL_GENERATING, e);
         }
+
+        log.atInfo()
+                .addKeyValue("job", job == null ? "ALL" : job)
+                .addKeyValue("countPerTag", count)
+                .log("[질문 풀] 생성 접수");
 
         ApiResponse<Void> response = ApiResponse.of(null, "질문 풀 생성을 시작했습니다.");
         return ResponseEntity.status(HttpStatus.ACCEPTED).body(response);

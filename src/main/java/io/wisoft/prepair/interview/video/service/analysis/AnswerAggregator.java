@@ -1,5 +1,6 @@
 package io.wisoft.prepair.interview.video.service.analysis;
 
+import datadog.trace.api.Trace;
 import io.wisoft.prepair.interview.video.dto.AggregatedAnswers;
 import io.wisoft.prepair.interview.video.entity.VideoAnswer;
 import io.wisoft.prepair.interview.video.entity.vo.AnswerReview;
@@ -27,6 +28,10 @@ public class AnswerAggregator {
     private static final Pattern FOREIGN = Pattern.compile("[A-Za-z0-9]+");
     private static final String PUNCTUATION = "[^\\p{L}\\p{N}]";
 
+    @Trace(
+            operationName = "video.report",
+            resourceName = "video.report.aggregate"
+    )
     public AggregatedAnswers aggregate(List<VideoAnswer> answers) {
         // 01. 답변 정렬 | 그래프가 답변 순서대로 그려지도록 번호순 정렬
         List<VideoAnswer> sorted = answers.stream()

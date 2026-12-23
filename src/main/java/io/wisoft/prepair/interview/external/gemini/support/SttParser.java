@@ -38,7 +38,10 @@ public class SttParser {
                 || (StringUtils.hasText(transcript) && words.isEmpty());
 
         if (invalid) {
-            log.warn("[Gemini] STT 검증 실패: status={}, words={}", status, words.size());
+            log.atWarn()
+                    .addKeyValue("sttStatus", status)
+                    .addKeyValue("words", words.size())
+                    .log("[Gemini] STT 검증 실패 | 처리 미완료 또는 단어별 시각 누락");
             throw new BusinessException(ErrorCode.GEMINI_INVALID_RESPONSE);
         }
     }

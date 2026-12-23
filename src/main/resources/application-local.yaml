@@ -13,3 +13,14 @@ spring:
         format_sql: true
         generate_statistics: false
     open-in-view: false
+
+logging:
+  pattern:
+    console: >-
+      %clr(%d{yyyy-MM-dd'T'HH:mm:ss.SSSXXX}){faint}
+      %clr(%5p){}
+      %clr(${PID:}){magenta}
+      %clr(--- %esb(){APPLICATION_NAME}%esb{APPLICATION_GROUP}[%15.15t]){faint}
+      %clr(%-40.40logger{39}){cyan}
+      %clr(:){faint}
+      %msg %kvp%n%wEx

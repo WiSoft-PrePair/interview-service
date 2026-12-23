@@ -10,11 +10,13 @@ import io.wisoft.prepair.interview.question.entity.QuestionPool;
 import io.wisoft.prepair.interview.question.entity.enums.Job;
 import io.wisoft.prepair.interview.question.entity.enums.QuestionTag;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 
 import java.time.LocalDate;
 import java.util.UUID;
 
+@Slf4j
 @Component
 @RequiredArgsConstructor
 public class QuestionAssigner {
@@ -67,6 +69,12 @@ public class QuestionAssigner {
 
     private QuestionPool pick(Job job, QuestionTag tag, UUID memberId) {
         return poolReader.pickUnassigned(job, tag, memberId)
-                .orElseThrow(() -> new BusinessException(ErrorCode.QUESTION_POOL_EXHAUSTED));
+                .orElseThrow(() -> {
+                    log.atWarn()
+                            .addKeyValue("job", job)
+                            .addKeyValue("tag", tag)
+                            .log("[질문 풀] 질문 배정 실패 | 남은 질문 없음");
+                    return new BusinessException(ErrorCode.QUESTION_POOL_EXHAUSTED);
+                });
     }
 }

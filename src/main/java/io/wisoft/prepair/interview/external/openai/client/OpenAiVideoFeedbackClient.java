@@ -1,5 +1,6 @@
 package io.wisoft.prepair.interview.external.openai.client;
 
+import datadog.trace.api.Trace;
 import io.wisoft.prepair.interview.external.openai.dto.GeneratedVideoFeedback;
 import io.wisoft.prepair.interview.external.openai.prompt.VideoFeedbackPrompt;
 import io.wisoft.prepair.interview.external.openai.support.CallType;
@@ -15,6 +16,10 @@ public class OpenAiVideoFeedbackClient {
     private final OpenAiChat openAiChat;
     private final VideoFeedbackPrompt videoFeedbackPrompt;
 
+    @Trace(
+            operationName = "video.answer",
+            resourceName = "video.answer.feedback"
+    )
     public GeneratedVideoFeedback generate(String question, String transcript) {
         return openAiChat.call(
                 CallType.VIDEO_FEEDBACK,

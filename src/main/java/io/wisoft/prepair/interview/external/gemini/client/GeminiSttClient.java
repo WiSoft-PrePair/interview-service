@@ -3,6 +3,7 @@ package io.wisoft.prepair.interview.external.gemini.client;
 import com.google.genai.Client;
 import com.google.genai.gaos.models.interactions.*;
 import com.google.genai.gaos.models.operations.CreateInteractionRequestBody;
+import datadog.trace.api.Trace;
 import io.wisoft.prepair.interview.common.exception.BusinessException;
 import io.wisoft.prepair.interview.common.exception.ErrorCode;
 import io.wisoft.prepair.interview.external.gemini.dto.GeneratedTranscript;
@@ -27,6 +28,10 @@ public class GeminiSttClient {
     @Value("${external.gemini.stt.model}")
     private String model;
 
+    @Trace(
+            operationName = "video.answer",
+            resourceName = "video.answer.stt"
+    )
     public GeneratedTranscript transcribe(MediaFile audio) {
         AudioContent content = AudioContent.builder()
                 .data(Base64.getEncoder().encodeToString(audio.bytes()))

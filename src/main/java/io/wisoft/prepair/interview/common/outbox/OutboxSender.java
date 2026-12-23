@@ -44,14 +44,22 @@ public class OutboxSender {
         try {
             sqsTemplate.send(queueOf(type), outbox.getAggregateId().toString());
             outboxRepository.delete(outbox);
-            log.info("[Outbox] SQS 전송 완료: outboxId={}, type={}, aggregateId={}",
-                    outbox.getId(), type, outbox.getAggregateId());
+            log.atInfo()
+                    .addKeyValue("outboxId", outbox.getId())
+                    .addKeyValue("type", type)
+                    .addKeyValue("aggregateId", outbox.getAggregateId())
+                    .log("[Outbox] SQS 전송 완료");
         } catch (Exception e) {
             outbox.deferRetry(Instant.now());
-            log.warn("[Outbox] SQS 전송 실패: outboxId={}, type={}, attempt={}, nextAttemptAt={}",
-                    outbox.getId(), type, outbox.getAttemptCount(), outbox.getNextAttemptAt(), e);
+            log.atWarn()
+                    .setCause(e)
+                    .addKeyValue("outboxId", outbox.getId())
+                    .addKeyValue("type", type)
+                    .addKeyValue("aggregateId", outbox.getAggregateId())
+                    .addKeyValue("attempt", outbox.getAttemptCount())
+                    .addKeyValue("nextAttemptAt", outbox.getNextAttemptAt())
+                    .log("[Outbox] SQS 전송 실패 | 재시도 예약");
         }
-
         return true;
     }
 

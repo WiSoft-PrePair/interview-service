@@ -27,11 +27,12 @@ public class OpenAiEmbeddingClient {
 
         EmbeddingResponse response = request(texts, start);
 
-        log.info("[OpenAI] 호출 완료: type={}, durationMs={}, inputTokens={}, count={}",
-                CallType.EMBEDDING,
-                TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - start),
-                response.getMetadata().getUsage().getPromptTokens(),
-                texts.size());
+        log.atInfo()
+                .addKeyValue("type", CallType.EMBEDDING)
+                .addKeyValue("durationMs", TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - start))
+                .addKeyValue("inputTokens", response.getMetadata().getUsage().getPromptTokens())
+                .addKeyValue("count", texts.size())
+                .log("[OpenAI] 호출 완료");
 
         return response.getResults().stream()
                 .map(Embedding::getOutput)
@@ -44,10 +45,11 @@ public class OpenAiEmbeddingClient {
             return embeddingModel.call(new EmbeddingRequest(texts, null));
 
         } catch (OpenAIException e) {
-            log.warn("[OpenAI] 호출 실패: type={}, durationMs={}, error={}",
-                    CallType.EMBEDDING,
-                    TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - start),
-                    e.getClass().getSimpleName());
+            log.atWarn()
+                    .addKeyValue("type", CallType.EMBEDDING)
+                    .addKeyValue("durationMs", TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - start))
+                    .addKeyValue("error", e.getClass().getSimpleName())
+                    .log("[OpenAI] 호출 실패");
 
             throw new BusinessException(ErrorCode.OPENAI_API_ERROR, e);
         }

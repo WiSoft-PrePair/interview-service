@@ -39,18 +39,33 @@ public class QuestionPoolGenerator {
                 ? List.of(Job.values())
                 : List.of(job);
 
+        int succeeded = 0;
+        int failed = 0;
+
         for (Job target : jobs) {
             for (QuestionTag tag : QuestionTag.values()) {
                 try {
                     generate(target, tag, countPerTag);
+                    succeeded++;
                 } catch (Exception e) {
-                    log.error("[질문 풀] 생성 실패: job={}, tag={}", target, tag, e);
+                    failed++;
+                    log.atError()
+                            .setCause(e)
+                            .addKeyValue("job", target)
+                            .addKeyValue("tag", tag)
+                            .log("[질문 풀] 생성 실패 | 해당 항목 제외");
                 }
             }
         }
 
         long durationMs = TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - startedAt);
-        log.info("[질문 풀] 생성 완료: jobs={}, countPerTag={}, durationMs={}", jobs.size(), countPerTag, durationMs);
+        log.atInfo()
+                .addKeyValue("jobs", jobs.size())
+                .addKeyValue("countPerTag", countPerTag)
+                .addKeyValue("succeeded", succeeded)
+                .addKeyValue("failed", failed)
+                .addKeyValue("durationMs", durationMs)
+                .log("[질문 풀] 생성 완료");
     }
 
     private void generate(Job job, QuestionTag tag, int count) {

@@ -1,5 +1,6 @@
 package io.wisoft.prepair.interview.external.storage;
 
+import datadog.trace.api.Trace;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
@@ -38,6 +39,10 @@ public class S3Reader {
         }
     }
 
+    @Trace(
+            operationName = "video.answer",
+            resourceName = "video.answer.audio_download"
+    )
     public MediaFile read(String key) {
         HeadObjectResponse head = head(key);
 

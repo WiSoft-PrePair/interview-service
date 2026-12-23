@@ -20,6 +20,7 @@ services:
     env_file: .env
     environment:
       SPRING_PROFILES_ACTIVE: prod
+      LOGGING_STRUCTURED_FORMAT_CONSOLE: logstash
     ports:
       - "7300:7300"
     depends_on:

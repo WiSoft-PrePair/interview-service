@@ -14,6 +14,7 @@ import io.wisoft.prepair.interview.video.entity.enums.VideoSessionStatus;
 import io.wisoft.prepair.interview.video.repository.VideoAnswerRepository;
 import io.wisoft.prepair.interview.video.repository.VideoSessionRepository;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
@@ -22,6 +23,7 @@ import java.time.Instant;
 import java.time.LocalDate;
 import java.util.UUID;
 
+@Slf4j
 @Component
 @Transactional
 @RequiredArgsConstructor
@@ -34,7 +36,7 @@ public class VideoWriter {
     /**
      * 답변
      * 1. saveAnswer : 진행 중인 면접에 답변을 평가 대기 상태로 저장
-     * 2. failAnswer : 평가 대기(PENDING)인 답변만 FAILED로 변경
+     * 2. failAnswer : 평가 대기(PENDING)인 답변만 FAILED로 변경하고 변경 여부 반환
      * 3. completeAnswer : 평가 대기(PENDING)인 답변만 결과를 저장하고 DONE으로 변경
      */
     public VideoAnswer saveAnswer(UUID sessionId, int seq) {
@@ -57,8 +59,8 @@ public class VideoWriter {
         return answer;
     }
 
-    public void failAnswer(UUID answerId) {
-        answerRepository.markFailed(answerId, Instant.now());
+    public boolean failAnswer(UUID answerId) {
+        return answerRepository.markFailed(answerId, Instant.now()) > 0;
     }
 
     public void completeAnswer(UUID answerId, AnswerReview review) {
@@ -104,16 +106,22 @@ public class VideoWriter {
      * 리포트
      * 1. startReport : 평가 완료 답변이 있으면 생성 작업을 등록하고 없으면 FAILED로 변경
      * 2. completeReport : 생성 중인 리포트의 결과를 저장하고 DONE으로 변경
-     * 3. failReport : 생성 중인 리포트를 FAILED로 변경
+     * 3. failReport : 생성 중인 리포트를 FAILED로 변경하고 변경 여부 반환
      */
     public void startReport(UUID sessionId) {
         boolean hasReviewedAnswer = answerRepository
                 .existsByVideoSessionIdAndStatus(sessionId, VideoAnswerStatus.DONE);
 
         if (!hasReviewedAnswer) {
-            sessionRepository.markReportStatus(
+            int failed = sessionRepository.markReportStatus(
                     sessionId, VideoReportStatus.PENDING, VideoReportStatus.FAILED, Instant.now()
             );
+
+            if (failed > 0) {
+                log.atError()
+                        .addKeyValue("sessionId", sessionId)
+                        .log("[화상 면접] 리포트 생성 최종 실패 | 분석된 답변 없음");
+            }
             return;
         }
 
@@ -138,10 +146,10 @@ public class VideoWriter {
         session.completeReport(report);
     }
 
-    public void failReport(UUID sessionId) {
-        sessionRepository.markReportStatus(
+    public boolean failReport(UUID sessionId) {
+        return sessionRepository.markReportStatus(
                 sessionId, VideoReportStatus.GENERATING, VideoReportStatus.FAILED, Instant.now()
-        );
+        ) > 0;
     }
 
     /**

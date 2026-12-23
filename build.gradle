@@ -47,6 +47,7 @@ dependencies {
 
     // 공통
     implementation 'org.springframework.boot:spring-boot-starter-actuator'
+    implementation 'com.datadoghq:dd-trace-api:1.70.0'
     compileOnly 'org.projectlombok:lombok'
     annotationProcessor 'org.projectlombok:lombok'
 

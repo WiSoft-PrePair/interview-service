@@ -57,7 +57,9 @@ public class OpenAiQuestionClient {
                 .toList();
 
         if (validQuestions.size() < questions.size()) {
-            log.warn("[OpenAI] 질문 생성 응답 중 {}개 제외", questions.size() - validQuestions.size());
+            log.atWarn()
+                    .addKeyValue("excluded", questions.size() - validQuestions.size())
+                    .log("[OpenAI] 생성 질문 일부 제외 | 빈 질문");
         }
 
         if (validQuestions.isEmpty()) {

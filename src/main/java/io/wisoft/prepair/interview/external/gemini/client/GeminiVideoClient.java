@@ -2,6 +2,7 @@ package io.wisoft.prepair.interview.external.gemini.client;
 
 import com.google.genai.Client;
 import com.google.genai.types.*;
+import datadog.trace.api.Trace;
 import io.wisoft.prepair.interview.external.gemini.dto.GeneratedReport;
 import io.wisoft.prepair.interview.external.gemini.dto.ReportInput;
 import io.wisoft.prepair.interview.external.gemini.prompt.ReportPrompt;
@@ -28,6 +29,10 @@ public class GeminiVideoClient {
     @Value("${external.gemini.video.report-timeout}")
     private Duration reportTimeout;
 
+    @Trace(
+            operationName = "video.report",
+            resourceName = "video.report.evaluation"
+    )
     public GeneratedReport generate(List<ReportInput> inputs) {
         List<Part> parts = new ArrayList<>();
 

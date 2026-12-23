@@ -25,14 +25,14 @@ public class ReportParser {
         try {
             report = converter.convert(json);
         } catch (JacksonException e) {
-            log.warn("[Gemini] 리포트 응답 변환 실패");
+            log.atWarn().log("[Gemini] 리포트 응답 변환 실패");
             throw new BusinessException(ErrorCode.GEMINI_INVALID_RESPONSE, e);
         }
 
         // 02. 핵심 평가 검증 | 점수와 총평이 유효하지 않으면 리포트 재시도
         if (report.score() < 0 || report.score() > 100
                 || !StringUtils.hasText(report.summary())) {
-            log.warn("[Gemini] 리포트 점수·총평 검증 실패");
+            log.atWarn().log("[Gemini] 리포트 점수·총평 검증 실패");
             throw new BusinessException(ErrorCode.GEMINI_INVALID_RESPONSE);
         }
 
@@ -41,7 +41,7 @@ public class ReportParser {
 
         if (gaze == null || gaze.size() != GAZE_SIZE
                 || gaze.stream().anyMatch(value -> value == null || value < 0)) {
-            log.warn("[Gemini] 리포트 시선 검증 실패");
+            log.atWarn().log("[Gemini] 리포트 시선 검증 실패 | 해당 항목 제외");
             return new GeneratedReport(null, report.score(), report.summary());
         }
 

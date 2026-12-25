@@ -62,7 +62,7 @@ external:
     api-key: ${GEMINI_API_KEY}
     max-attempts: 2
     stt:
-      model: gemini-3.5-transcribe
+      model: gemini-transcribe-1
       timeout: 20s
     video:
       model: gemini-3.5-flash-lite

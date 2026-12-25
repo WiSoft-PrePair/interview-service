@@ -23,7 +23,7 @@ external:
   gemini:
     api-key: test-gemini-key
     stt:
-      model: gemini-3.5-transcribe
+      model: gemini-transcribe-1
     report:
       model: gemini-3.5-flash-lite
 

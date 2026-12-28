@@ -1,18 +1,13 @@
 package io.wisoft.prepair.interview.video.service.analysis;
 
-import datadog.trace.api.Trace;
 import io.awspring.cloud.sqs.annotation.SqsListener;
 import io.wisoft.prepair.interview.video.entity.VideoSession;
 import io.wisoft.prepair.interview.video.entity.enums.VideoReportStatus;
 import io.wisoft.prepair.interview.video.service.VideoReader;
 import io.wisoft.prepair.interview.video.service.VideoWriter;
-import io.wisoft.prepair.interview.external.gemini.client.GeminiFileClient;
 import io.wisoft.prepair.interview.external.gemini.client.GeminiVideoClient;
-import io.wisoft.prepair.interview.external.gemini.dto.GeminiFile;
 import io.wisoft.prepair.interview.external.gemini.dto.GeneratedReport;
 import io.wisoft.prepair.interview.external.gemini.dto.ReportInput;
-import io.wisoft.prepair.interview.external.storage.S3Keys;
-import io.wisoft.prepair.interview.external.storage.S3Reader;
 import io.wisoft.prepair.interview.video.dto.AggregatedAnswers;
 import io.wisoft.prepair.interview.video.entity.VideoAnswer;
 import io.wisoft.prepair.interview.video.entity.VideoQuestion;
@@ -21,7 +16,6 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -32,12 +26,9 @@ import java.util.stream.Collectors;
 @RequiredArgsConstructor
 public class SessionReporter {
 
-    private final S3Reader s3Reader;
     private final VideoReader videoReader;
     private final VideoWriter videoWriter;
     private final AnswerAggregator answerAggregator;
-
-    private final GeminiFileClient fileClient;
     private final GeminiVideoClient videoClient;
 
     @SqsListener("${spring.cloud.aws.sqs.report-queue}")
@@ -45,7 +36,7 @@ public class SessionReporter {
         UUID sessionId = UUID.fromString(message);
 
         try {
-            // 01. 답변 조회 | 리뷰가 끝난(DONE) 답변, 세트 질문 찾기
+            // 01. 답변 조회 | 분석이 끝난(DONE) 답변 목록, 면접 세션, 세트의 질문 목록
             List<VideoAnswer> answers = videoReader.getReviewedAnswers(sessionId);
             VideoSession session = answers.getFirst().getVideoSession();
             List<VideoQuestion> questions = videoReader.getQuestions(session.getSetNo());
@@ -59,19 +50,16 @@ public class SessionReporter {
                 return;
             }
 
-            // 03. 영상 업로드 | S3 영상을 Gemini Files API로 전달하고 처리 완료(ACTIVE)까지 대기
-            List<GeminiFile> videos = prepareVideos(sessionId, answers);
+            // 03. 입력 구성 | 답변마다 질문·스크립트·영상 주소를 하나로 묶음
+            List<ReportInput> inputs = toInputs(answers, questions);
 
-            // 04. 입력 구성 | 답변마다 질문·스크립트·영상을 하나로 묶음
-            List<ReportInput> inputs = toInputs(answers, questions, videos);
-
-            // 05. 리포트 생성 | Gemini 1회 호출로 시선·점수·총평 생성
+            // 04. 리포트 생성 | Gemini 1회 호출로 시선·점수·총평 생성
             GeneratedReport report = videoClient.generate(inputs);
 
-            // 06. 지표 계산 | 답변을 한 시간축으로 이어 면접 시간·말 속도·군말 계산
+            // 05. 지표 계산 | 답변을 한 시간축으로 이어 면접 시간·말 속도·군말 계산
             AggregatedAnswers aggregated = answerAggregator.aggregate(answers);
 
-            // 07. 결과 저장 | 리포트·지표를 세션에 저장하고 GENERATING → DONE 처리
+            // 06. 결과 저장 | 리포트·지표를 세션에 저장하고 GENERATING → DONE 처리
             SessionReport sessionReport = new SessionReport(
                     report.score(),
                     report.summary(),
@@ -88,7 +76,6 @@ public class SessionReporter {
                     .log("[화상 면접] 리포트 생성 완료");
 
         } catch (Exception e) {
-            // 08. 실패 | 예외를 다시 던져 SQS가 재시도하고, 3번 실패하면 DLQ로 보냄
             log.atWarn()
                     .setCause(e)
                     .addKeyValue("sessionId", sessionId)
@@ -101,43 +88,23 @@ public class SessionReporter {
     public void fail(String message) {
         UUID sessionId = UUID.fromString(message);
 
-        if (!videoWriter.failReport(sessionId)) {
-            return;
+        if (videoWriter.failReport(sessionId)) {
+            log.atError()
+                    .addKeyValue("sessionId", sessionId)
+                    .log("[화상 면접] 리포트 생성 최종 실패 | 재시도 소진");
         }
-
-        log.atError()
-                .addKeyValue("sessionId", sessionId)
-                .log("[화상 면접] 리포트 생성 최종 실패 | 재시도 소진");
     }
 
-    @Trace(
-            operationName = "video.report",
-            resourceName = "video.report.media_prepare"
-    )
-    private List<GeminiFile> prepareVideos(UUID sessionId, List<VideoAnswer> answers) {
-        return answers.stream()
-                .map(answer -> fileClient.upload(
-                        s3Reader.open(S3Keys.answerVideo(sessionId, answer.getSeq())))
-                )
-                .toList();
-    }
-
-    private List<ReportInput> toInputs(List<VideoAnswer> answers, List<VideoQuestion> questions, List<GeminiFile> videos) {
+    private List<ReportInput> toInputs(List<VideoAnswer> answers, List<VideoQuestion> questions) {
         Map<Integer, String> questionBySeq = questions.stream()
                 .collect(Collectors.toMap(VideoQuestion::getSeq, VideoQuestion::getQuestion));
 
-        List<ReportInput> inputs = new ArrayList<>();
-
-        for (int i = 0; i < answers.size(); i++) {
-            VideoAnswer answer = answers.get(i);
-
-            inputs.add(new ReportInput(
-                    questionBySeq.get(answer.getSeq()),
-                    answer.getReview().transcript(),
-                    videos.get(i)
-            ));
-        }
-
-        return inputs;
+        return answers.stream()
+                .map(answer -> new ReportInput(
+                        questionBySeq.get(answer.getSeq()),
+                        answer.getReview().transcript(),
+                        answer.getVideo()
+                ))
+                .toList();
     }
 }

@@ -25,6 +25,9 @@ public class OutboxSender {
     @Value("${spring.cloud.aws.sqs.review-queue}")
     private String reviewQueue;
 
+    @Value("${spring.cloud.aws.sqs.prepare-queue}")
+    private String prepareQueue;
+
     @Value("${spring.cloud.aws.sqs.report-queue}")
     private String reportQueue;
 
@@ -66,6 +69,7 @@ public class OutboxSender {
     private String queueOf(OutboxType type) {
         return switch (type) {
             case ANSWER_REVIEW -> reviewQueue;
+            case VIDEO_PREPARE -> prepareQueue;
             case SESSION_REPORT -> reportQueue;
         };
     }

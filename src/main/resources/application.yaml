@@ -28,8 +28,10 @@ spring:
         listener:
           poll-timeout: 10s
         review-queue: ${SQS_REVIEW_QUEUE}
-        report-queue: ${SQS_REPORT_QUEUE}
         review-dlq: ${SQS_REVIEW_DLQ}
+        prepare-queue: ${SQS_PREPARE_QUEUE}
+        prepare-dlq: ${SQS_PREPARE_DLQ}
+        report-queue: ${SQS_REPORT_QUEUE}
         report-dlq: ${SQS_REPORT_DLQ}
 
   ai:

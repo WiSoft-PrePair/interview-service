@@ -34,8 +34,8 @@ public class GeminiFileClient {
     private final Client videoClient;
 
     @Trace(
-            operationName = "video.report",
-            resourceName = "video.report.media_upload"
+            operationName = "video.prepare",
+            resourceName = "video.prepare.media_upload"
     )
     public GeminiFile upload(MediaStream mediaStream) {
         File file = send(mediaStream);
@@ -45,8 +45,8 @@ public class GeminiFileClient {
     }
 
     @Trace(
-            operationName = "video.report",
-            resourceName = "video.report.media_wait"
+            operationName = "video.prepare",
+            resourceName = "video.prepare.media_wait"
     )
     private GeminiFile waitUntilActive(String name) {
         GetFileConfig config = GetFileConfig.builder()
@@ -61,7 +61,6 @@ public class GeminiFileClient {
 
             if (state == FileState.Known.ACTIVE) {
                 return new GeminiFile(
-                        name,
                         file.uri().orElseThrow(),
                         file.mimeType().orElseThrow()
                 );
@@ -85,8 +84,8 @@ public class GeminiFileClient {
     }
 
     @Trace(
-            operationName = "video.report",
-            resourceName = "video.report.media_send"
+            operationName = "video.prepare",
+            resourceName = "video.prepare.media_send"
     )
     private File send(MediaStream mediaStream) {
         UploadFileConfig config = UploadFileConfig.builder()

@@ -29,7 +29,7 @@ public class VideoSubmitter {
         checkUploaded(S3Keys.answerAudio(sessionId, seq), ErrorCode.AUDIO_NOT_UPLOADED);
         checkUploaded(S3Keys.answerVideo(sessionId, seq), ErrorCode.VIDEO_NOT_UPLOADED);
 
-        // 03. 답변 저장 | PENDING으로 저장하고 리뷰 작업을 Outbox에 등록
+        // 03. 답변 저장 | PENDING으로 저장하고 답변 분석·영상 준비 작업을 Outbox에 등록
         VideoAnswer answer = videoWriter.saveAnswer(sessionId, seq);
 
         return VideoAnswerResponse.from(answer);

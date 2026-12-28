@@ -1,8 +1,10 @@
 package io.wisoft.prepair.interview.video.entity;
 
+import io.wisoft.prepair.interview.video.entity.enums.VideoPrepareStatus;
 import io.wisoft.prepair.interview.video.entity.vo.AnswerReview;
 import io.wisoft.prepair.interview.video.entity.enums.VideoAnswerStatus;
 import io.wisoft.prepair.interview.common.support.BaseTimeEntity;
+import io.wisoft.prepair.interview.video.entity.vo.PreparedVideo;
 import jakarta.persistence.*;
 import lombok.AccessLevel;
 import lombok.Getter;
@@ -34,18 +36,30 @@ public class VideoAnswer extends BaseTimeEntity {
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
-    private VideoAnswerStatus status = VideoAnswerStatus.PENDING;
+    private VideoAnswerStatus answerStatus = VideoAnswerStatus.PENDING;
 
     @Embedded
     private AnswerReview review;
+
+    @Embedded
+    private PreparedVideo video;
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    private VideoPrepareStatus prepareStatus = VideoPrepareStatus.PENDING;
 
     public VideoAnswer(VideoSession videoSession, int seq) {
         this.videoSession = videoSession;
         this.seq = seq;
     }
 
-    public void complete(AnswerReview review) {
+    public void applyReview(AnswerReview review) {
         this.review = review;
-        this.status = VideoAnswerStatus.DONE;
+        this.answerStatus = VideoAnswerStatus.DONE;
+    }
+
+    public void attachVideo(PreparedVideo video) {
+        this.video = video;
+        this.prepareStatus = VideoPrepareStatus.DONE;
     }
 }

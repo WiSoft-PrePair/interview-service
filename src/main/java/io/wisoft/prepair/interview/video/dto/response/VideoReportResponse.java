@@ -53,7 +53,7 @@ public record VideoReportResponse(
                     question.getQuestion(),
                     answer.getReview() == null ? null : answer.getReview().transcript(),
                     answer.getReview() == null ? null : answer.getReview().improvedAnswer(),
-                    answer.getStatus()
+                    answer.getAnswerStatus()
             );
         }
     }

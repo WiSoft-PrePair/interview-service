@@ -14,7 +14,7 @@ public record VideoAnswerResponse(
         return new VideoAnswerResponse(
                 answer.getId(),
                 answer.getSeq(),
-                answer.getStatus()
+                answer.getAnswerStatus()
         );
     }
 }

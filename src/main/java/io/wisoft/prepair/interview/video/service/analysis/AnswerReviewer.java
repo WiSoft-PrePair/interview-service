@@ -48,11 +48,11 @@ public class AnswerReviewer {
             VideoQuestion question = videoReader.getQuestion(answer.getVideoSession().getSetNo(), answer.getSeq());
 
             // 02. 중복 확인 | 같은 메시지가 와도 PENDING이 아니면 건너뜀
-            if (answer.getStatus() != VideoAnswerStatus.PENDING) {
+            if (answer.getAnswerStatus() != VideoAnswerStatus.PENDING) {
                 log.atInfo()
                         .addKeyValue("answerId", answerId)
                         .addKeyValue("sessionId", answer.getVideoSession().getId())
-                        .addKeyValue("answerStatus", answer.getStatus())
+                        .addKeyValue("answerStatus", answer.getAnswerStatus())
                         .log("[화상 면접] 답변 분석 생략 | 이미 처리된 답변");
                 return;
             }
@@ -103,7 +103,6 @@ public class AnswerReviewer {
                     .log("[화상 면접] 답변 분석 완료");
 
         } catch (Exception e) {
-            // 09. 실패 | 예외를 다시 던져 SQS가 재시도하고, 3번 실패하면 DLQ로 보냄
             log.atWarn()
                     .setCause(e)
                     .addKeyValue("answerId", answerId)
@@ -116,13 +115,11 @@ public class AnswerReviewer {
     public void fail(String message) {
         UUID answerId = UUID.fromString(message);
 
-        if (!videoWriter.failAnswer(answerId)) {
-            return;
+        if (videoWriter.failAnswer(answerId)) {
+            log.atError()
+                    .addKeyValue("answerId", answerId)
+                    .log("[화상 면접] 답변 분석 최종 실패 | 재시도 소진");
         }
-
-        log.atError()
-                .addKeyValue("answerId", answerId)
-                .log("[화상 면접] 답변 분석 최종 실패 | 재시도 소진");
     }
 
     private AnswerReview toReview(GeneratedTranscript stt, GeneratedVideoFeedback feedback, List<Integer> fillerIndexes) {

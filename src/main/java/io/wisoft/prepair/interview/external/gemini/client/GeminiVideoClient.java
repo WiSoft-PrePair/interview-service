@@ -39,7 +39,9 @@ public class GeminiVideoClient {
         for (int i = 0; i < inputs.size(); i++) {
             ReportInput input = inputs.get(i);
 
-            parts.add(Part.fromUri(input.video().uri(), input.video().mimeType()));
+            if (input.video() != null) {
+                parts.add(Part.fromUri(input.video().uri(), input.video().mimeType()));
+            }
             parts.add(Part.fromText(reportPrompt.answer(i + 1, input)));
         }
 

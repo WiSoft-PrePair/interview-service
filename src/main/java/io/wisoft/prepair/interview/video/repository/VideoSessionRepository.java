@@ -56,7 +56,7 @@ public interface VideoSessionRepository extends JpaRepository<VideoSession, UUID
     Optional<VideoSession> findOwned(@Param("memberId") UUID memberId,
                                      @Param("sessionId") UUID sessionId);
 
-    // 리포트 대상 | 면접 종료(DONE) + 리포트 대기(PENDING) + 평가 중인 답변 없음, 오래된 순
+    // 리포트 대상 | 면접 종료(DONE) + 리포트 대기(PENDING) + 분석·영상 준비 중인 답변 없음, 오래된 순
     @Query("""
             SELECT s.id
             FROM VideoSession s
@@ -66,7 +66,10 @@ public interface VideoSessionRepository extends JpaRepository<VideoSession, UUID
                     SELECT a
                     FROM VideoAnswer a
                     WHERE a.videoSession.id = s.id
-                        AND a.status = io.wisoft.prepair.interview.video.entity.enums.VideoAnswerStatus.PENDING
+                        AND (
+                             a.answerStatus = io.wisoft.prepair.interview.video.entity.enums.VideoAnswerStatus.PENDING
+                             OR a.prepareStatus = io.wisoft.prepair.interview.video.entity.enums.VideoPrepareStatus.PENDING
+                             )
                 )
             ORDER BY s.updatedAt
             """)

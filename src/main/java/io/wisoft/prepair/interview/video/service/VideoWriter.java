@@ -6,7 +6,9 @@ import io.wisoft.prepair.interview.common.outbox.entity.OutboxType;
 import io.wisoft.prepair.interview.common.outbox.OutboxWriter;
 import io.wisoft.prepair.interview.video.entity.VideoAnswer;
 import io.wisoft.prepair.interview.video.entity.enums.VideoAnswerStatus;
+import io.wisoft.prepair.interview.video.entity.enums.VideoPrepareStatus;
 import io.wisoft.prepair.interview.video.entity.vo.AnswerReview;
+import io.wisoft.prepair.interview.video.entity.vo.PreparedVideo;
 import io.wisoft.prepair.interview.video.entity.vo.SessionReport;
 import io.wisoft.prepair.interview.video.entity.VideoSession;
 import io.wisoft.prepair.interview.video.entity.enums.VideoReportStatus;
@@ -34,10 +36,12 @@ public class VideoWriter {
     private final OutboxWriter outboxWriter;
 
     /**
-     * 답변
-     * 1. saveAnswer : 진행 중인 면접에 답변을 평가 대기 상태로 저장
-     * 2. failAnswer : 평가 대기(PENDING)인 답변만 FAILED로 변경하고 변경 여부 반환
-     * 3. completeAnswer : 평가 대기(PENDING)인 답변만 결과를 저장하고 DONE으로 변경
+     * 답변 & 영상
+     * 1. saveAnswer : 진행 중인 면접에 답변을 저장하고 답변 분석·영상 준비 작업을 등록
+     * 2. completeAnswer : 평가 대기(PENDING)인 답변만 결과를 저장하고 DONE으로 변경
+     * 3. failAnswer : 평가 대기(PENDING)인 답변만 FAILED로 변경하고 변경 여부 반환
+     * 4. completeVideo : 준비 대기(PENDING)인 영상만 주소를 저장하고 DONE으로 변경
+     * 5. failVideo : 준비 대기(PENDING)인 영상만 FAILED로 변경하고 변경 여부 반환
      */
     public VideoAnswer saveAnswer(UUID sessionId, int seq) {
         VideoSession session = lockSession(sessionId);
@@ -56,22 +60,38 @@ public class VideoWriter {
         }
 
         outboxWriter.append(OutboxType.ANSWER_REVIEW, answer.getId());
+        outboxWriter.append(OutboxType.VIDEO_PREPARE, answer.getId());
         return answer;
-    }
-
-    public boolean failAnswer(UUID answerId) {
-        return answerRepository.markFailed(answerId, Instant.now()) > 0;
     }
 
     public void completeAnswer(UUID answerId, AnswerReview review) {
         VideoAnswer answer = answerRepository.findForUpdate(answerId)
                 .orElseThrow(() -> new BusinessException(ErrorCode.VIDEO_ANSWER_NOT_FOUND));
 
-        if (answer.getStatus() != VideoAnswerStatus.PENDING) {
+        if (answer.getAnswerStatus() != VideoAnswerStatus.PENDING) {
             return;
         }
 
-        answer.complete(review);
+        answer.applyReview(review);
+    }
+
+    public boolean failAnswer(UUID answerId) {
+        return answerRepository.markAnswerFailed(answerId, Instant.now()) > 0;
+    }
+
+    public void completeVideo(UUID answerId, PreparedVideo preparedVideo) {
+        VideoAnswer answer = answerRepository.findForUpdate(answerId)
+                .orElseThrow(() -> new BusinessException(ErrorCode.VIDEO_ANSWER_NOT_FOUND));
+
+        if (answer.getPrepareStatus() != VideoPrepareStatus.PENDING) {
+            return;
+        }
+
+        answer.attachVideo(preparedVideo);
+    }
+
+    public boolean failVideo(UUID answerId) {
+        return answerRepository.markVideoFailed(answerId, Instant.now()) > 0;
     }
 
     /**
@@ -104,15 +124,17 @@ public class VideoWriter {
 
     /**
      * 리포트
-     * 1. startReport : 평가 완료 답변이 있으면 생성 작업을 등록하고 없으면 FAILED로 변경
+     * 1. startReport : 분석과 영상 준비를 모두 마친 답변이 있으면 생성 작업을 등록하고 없으면 FAILED로 변경
      * 2. completeReport : 생성 중인 리포트의 결과를 저장하고 DONE으로 변경
      * 3. failReport : 생성 중인 리포트를 FAILED로 변경하고 변경 여부 반환
      */
     public void startReport(UUID sessionId) {
-        boolean hasReviewedAnswer = answerRepository
-                .existsByVideoSessionIdAndStatus(sessionId, VideoAnswerStatus.DONE);
+        boolean hasReportableAnswer = answerRepository
+                .existsByVideoSessionIdAndAnswerStatusAndPrepareStatus(
+                        sessionId, VideoAnswerStatus.DONE, VideoPrepareStatus.DONE
+                );
 
-        if (!hasReviewedAnswer) {
+        if (!hasReportableAnswer) {
             int failed = sessionRepository.markReportStatus(
                     sessionId, VideoReportStatus.PENDING, VideoReportStatus.FAILED, Instant.now()
             );
@@ -120,7 +142,7 @@ public class VideoWriter {
             if (failed > 0) {
                 log.atError()
                         .addKeyValue("sessionId", sessionId)
-                        .log("[화상 면접] 리포트 생성 최종 실패 | 분석된 답변 없음");
+                        .log("[화상 면접] 리포트 생성 최종 실패 | 분석과 영상 준비를 마친 답변 없음");
             }
             return;
         }
@@ -166,4 +188,5 @@ public class VideoWriter {
         return sessionRepository.findOwnedForUpdate(memberId, sessionId)
                 .orElseThrow(() -> new BusinessException(ErrorCode.VIDEO_SESSION_NOT_FOUND));
     }
+
 }

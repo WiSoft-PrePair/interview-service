@@ -8,8 +8,8 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 import org.springframework.util.StringUtils;
 
+import java.util.ArrayList;
 import java.util.List;
-import java.util.stream.Stream;
 
 @Slf4j
 @Component
@@ -17,18 +17,13 @@ public class SttParser {
 
     public GeneratedTranscript parse(Interaction interaction) {
         // 01. 변환 | 스크립트, 단어별 시각을 꺼냄
-        String transcript = interaction.outputText().orElse(null);
-        List<GeneratedTranscript.Word> words = findWords(interaction);
+        String transcript = interaction.outputText().orElse("").strip();
+        List<GeneratedTranscript.Word> words = toWords(interaction);
 
         // 02. 검증 | 처리가 안 끝났거나, 스크립트는 있는데 단어별 시각이 없으면 실패
         validate(interaction, transcript, words);
 
-        // 03. 무음 확인 | 스크립트가 비었으면 말이 없었던 것
-        if (!StringUtils.hasText(transcript)) {
-            return new GeneratedTranscript("", List.of());
-        }
-
-        return new GeneratedTranscript(transcript.strip(), words);
+        return new GeneratedTranscript(transcript, words);
     }
 
     private void validate(Interaction interaction, String transcript, List<GeneratedTranscript.Word> words) {
@@ -46,24 +41,22 @@ public class SttParser {
         }
     }
 
-    private List<GeneratedTranscript.Word> findWords(Interaction interaction) {
-        return interaction.steps().orElse(List.of()).stream()
-                .flatMap(step -> step instanceof ModelOutputStep output ? output.content().orElse(List.of()).stream() : Stream.empty())
-                .flatMap(content -> content instanceof TextContent text ? text.annotations().orElse(List.of()).stream() : Stream.empty())
-                .filter(WordInfo.class::isInstance)
-                .map(annotation -> toWord((WordInfo) annotation))
-                .toList();
-    }
+    private List<GeneratedTranscript.Word> toWords(Interaction interaction) {
+        List<Step> steps = interaction.steps().orElse(List.of());
+        if (steps.isEmpty()) {
+            return List.of();
+        }
 
-    private GeneratedTranscript.Word toWord(WordInfo info) {
-        return new GeneratedTranscript.Word(
-                info.text().orElse(""),
-                toSeconds(info.startOffset().orElse("0s")),
-                toSeconds(info.endOffset().orElse("0s"))
-        );
-    }
+        ModelOutputStep output = (ModelOutputStep) steps.get(0);
+        TextContent textContent = (TextContent) output.content().orElseThrow().get(0);
 
-    private double toSeconds(String offset) {
-        return Double.parseDouble(offset.substring(0, offset.length() - 1));
+        List<GeneratedTranscript.Word> words = new ArrayList<>();
+        for (Annotation annotation : textContent.annotations().orElse(List.of())) {
+            if (annotation instanceof WordInfo info) {
+                words.add(GeneratedTranscript.Word.from(info));
+            }
+        }
+
+        return words;
     }
 }

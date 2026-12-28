@@ -1,6 +1,8 @@
 package io.wisoft.prepair.interview.external.gemini.client;
 
 import com.google.genai.Client;
+import com.google.genai.errors.GenAiIOException;
+import com.google.genai.errors.ServerException;
 import com.google.genai.types.*;
 import datadog.trace.api.Trace;
 import io.wisoft.prepair.interview.common.exception.BusinessException;
@@ -16,14 +18,15 @@ import org.springframework.stereotype.Component;
 import java.io.IOException;
 import java.io.InputStream;
 import java.time.Duration;
+import java.time.Instant;
 
 @Slf4j
 @Component
 @RequiredArgsConstructor
 public class GeminiFileClient {
 
-    @Value("${external.gemini.video.max-polls}")
-    private int maxPolls;
+    @Value("${external.gemini.video.max-wait}")
+    private Duration maxWait;
 
     @Value("${external.gemini.video.poll-interval}")
     private Duration pollInterval;
@@ -38,32 +41,50 @@ public class GeminiFileClient {
             resourceName = "video.prepare.media_upload"
     )
     public GeminiFile upload(MediaStream mediaStream) {
+        // 01. 영상 전송 | S3에서 받으면서 바로 전달
         File file = send(mediaStream);
-        String name = file.name().orElseThrow();
 
-        return waitUntilActive(name);
+        // 02. 처리 대기 | 구글이 처리를 끝내야 사용 가능
+        waitUntilActive(file.name().orElseThrow());
+
+        return new GeminiFile(
+                file.uri().orElseThrow(),
+                file.mimeType().orElseThrow()
+        );
+    }
+
+    @Trace(
+            operationName = "video.prepare",
+            resourceName = "video.prepare.media_send"
+    )
+    private File send(MediaStream mediaStream) {
+        UploadFileConfig config = UploadFileConfig.builder()
+                .mimeType(mediaStream.type())
+                .build();
+
+        try (InputStream content = new FullReadInputStream(mediaStream.content())) {
+            return videoClient.files.upload(
+                    content,
+                    mediaStream.size(),
+                    config
+            );
+        } catch (IOException e) {
+            throw new BusinessException(ErrorCode.GEMINI_API_ERROR, e);
+        }
     }
 
     @Trace(
             operationName = "video.prepare",
             resourceName = "video.prepare.media_wait"
     )
-    private GeminiFile waitUntilActive(String name) {
-        GetFileConfig config = GetFileConfig.builder()
-                .httpOptions(HttpOptions.builder()
-                        .timeout(Math.toIntExact(statusTimeout.toMillis()))
-                        .build())
-                .build();
+    private void waitUntilActive(String name) {
+        Instant deadline = Instant.now().plus(maxWait);
 
-        for (int i = 0; i < maxPolls; i++) {
-            File file = videoClient.files.get(name, config);
-            FileState.Known state = file.state().orElseThrow().knownEnum();
+        while (Instant.now().isBefore(deadline)) {
+            FileState.Known state = getState(name);
 
             if (state == FileState.Known.ACTIVE) {
-                return new GeminiFile(
-                        file.uri().orElseThrow(),
-                        file.mimeType().orElseThrow()
-                );
+                return;
             }
 
             if (state == FileState.Known.FAILED) {
@@ -78,24 +99,29 @@ public class GeminiFileClient {
 
         log.atWarn()
                 .addKeyValue("fileName", name)
-                .addKeyValue("maxPolls", maxPolls)
+                .addKeyValue("maxWait", maxWait)
                 .log("[Gemini] 영상 처리 실패 | 대기 시간 초과");
         throw new BusinessException(ErrorCode.GEMINI_FILE_FAILED);
     }
 
-    @Trace(
-            operationName = "video.prepare",
-            resourceName = "video.prepare.media_send"
-    )
-    private File send(MediaStream mediaStream) {
-        UploadFileConfig config = UploadFileConfig.builder()
-                .mimeType(mediaStream.type())
+    private FileState.Known getState(String name) {
+        GetFileConfig config = GetFileConfig.builder()
+                .httpOptions(HttpOptions.builder()
+                        .timeout(Math.toIntExact(statusTimeout.toMillis()))
+                        .build())
                 .build();
 
-        try (InputStream content = new FullReadInputStream(mediaStream.content())) {
-            return videoClient.files.upload(content, mediaStream.size(), config);
-        } catch (IOException e) {
-            throw new BusinessException(ErrorCode.GEMINI_API_ERROR, e);
+        try {
+            return videoClient.files.get(name, config)
+                    .state().orElseThrow()
+                    .knownEnum();
+        } catch (GenAiIOException | ServerException e) {
+            log.atWarn()
+                    .setCause(e)
+                    .addKeyValue("fileName", name)
+                    .log("[Gemini] 영상 상태 확인 실패 | 다시 확인");
+
+            return FileState.Known.PROCESSING;
         }
     }
 

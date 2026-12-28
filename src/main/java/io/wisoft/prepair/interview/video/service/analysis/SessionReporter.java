@@ -5,7 +5,7 @@ import io.wisoft.prepair.interview.video.entity.VideoSession;
 import io.wisoft.prepair.interview.video.entity.enums.VideoReportStatus;
 import io.wisoft.prepair.interview.video.service.VideoReader;
 import io.wisoft.prepair.interview.video.service.VideoWriter;
-import io.wisoft.prepair.interview.external.gemini.client.GeminiVideoClient;
+import io.wisoft.prepair.interview.external.gemini.client.GeminiReportClient;
 import io.wisoft.prepair.interview.external.gemini.dto.GeneratedReport;
 import io.wisoft.prepair.interview.external.gemini.dto.ReportInput;
 import io.wisoft.prepair.interview.video.dto.AggregatedAnswers;
@@ -29,7 +29,7 @@ public class SessionReporter {
     private final VideoReader videoReader;
     private final VideoWriter videoWriter;
     private final AnswerAggregator answerAggregator;
-    private final GeminiVideoClient videoClient;
+    private final GeminiReportClient reportClient;
 
     @SqsListener("${spring.cloud.aws.sqs.report-queue}")
     public void report(String message) {
@@ -54,7 +54,7 @@ public class SessionReporter {
             List<ReportInput> inputs = toInputs(answers, questions);
 
             // 04. 리포트 생성 | Gemini 1회 호출로 시선·점수·총평 생성
-            GeneratedReport report = videoClient.generate(inputs);
+            GeneratedReport report = reportClient.generate(inputs);
 
             // 05. 지표 계산 | 답변을 한 시간축으로 이어 면접 시간·말 속도·군말 계산
             AggregatedAnswers aggregated = answerAggregator.aggregate(answers);

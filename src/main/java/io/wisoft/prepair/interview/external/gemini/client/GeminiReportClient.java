@@ -17,7 +17,7 @@ import java.util.List;
 
 @Component
 @RequiredArgsConstructor
-public class GeminiVideoClient {
+public class GeminiReportClient {
 
     private final Client videoClient;
     private final ReportPrompt reportPrompt;

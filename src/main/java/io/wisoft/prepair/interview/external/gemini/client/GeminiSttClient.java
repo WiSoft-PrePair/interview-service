@@ -33,11 +33,13 @@ public class GeminiSttClient {
             resourceName = "video.answer.stt"
     )
     public GeneratedTranscript transcribe(MediaFile audio) {
+        // 01. 음성 담기 | 음성 파일을 Base64로 바꿔 요청에 포함
         AudioContent content = AudioContent.builder()
                 .data(Base64.getEncoder().encodeToString(audio.bytes()))
                 .mimeType(AudioContentMimeType.of(audio.type()))
                 .build();
 
+        // 02. 변환 설정 | 한국어, 말한 그대로, 단어별 시각 포함
         TranscriptionConfig config = TranscriptionConfig.builder()
                 .languageCodes(List.of(LANGUAGE))
                 .mode(TranscriptionConfigMode.of(
@@ -46,17 +48,21 @@ public class GeminiSttClient {
                                 .build()))
                 .build();
 
+        // 03. 요청 구성 | 모델·음성·설정을 하나로 묶고 기록 저장은 끔
         CreateModelInteraction request = CreateModelInteraction.builder()
                 .model(model)
                 .input(InteractionsInput.of(content))
                 .generationConfig(GenerationConfig.builder().transcriptionConfig(config).build())
+                .store(false)
                 .build();
 
+        // 04. STT 호출 | Gemini에 보내고 응답이 비어 있으면 예외
         Interaction interaction = sttClient.interactions
                 .create(CreateInteractionRequestBody.of(request))
                 .interaction()
                 .orElseThrow(() -> new BusinessException(ErrorCode.GEMINI_INVALID_RESPONSE));
 
+        // 05. 결과 변환 | 응답에서 스크립트와 단어별 시각 추출
         return sttParser.parse(interaction);
     }
 }

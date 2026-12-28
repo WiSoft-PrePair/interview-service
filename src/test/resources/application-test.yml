@@ -11,8 +11,10 @@ spring:
           auto-startup: false
         review-queue: test-video-review
         report-queue: test-video-report
+        prepare-queue: test-video-prepare
         review-dlq: test-video-review-dlq
         report-dlq: test-video-report-dlq
+        prepare-dlq: test-video-prepare-dlq
 
 ### 외부 서비스 (멤버·OpenAI) ###
 external:

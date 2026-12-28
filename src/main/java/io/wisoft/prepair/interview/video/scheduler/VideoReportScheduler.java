@@ -18,11 +18,11 @@ public class VideoReportScheduler {
 
     @Scheduled(fixedDelayString = "${scheduler.video-report-delay}")
     public void execute() {
-        // 01. 리포트 처리 대상 조회 | 제출한 답변의 평가가 모두 끝난 세션
+        // 01. 리포트 처리 대상 조회 | 제출한 답변의 리뷰, 영상 준비가 모두 끝난 세션
         List<UUID> sessionIds = videoReader.getReportTargetIds();
 
         for (UUID sessionId : sessionIds) {
-            // 02. 리포트 처리 | 평가 완료 답변이 있으면 생성하고 없으면 실패 처리
+            // 02. 리포트 처리 | 분석과 영상 준비를 모두 마친 답변이 있으면 생성하고 없으면 실패 처리
             videoWriter.startReport(sessionId);
         }
     }

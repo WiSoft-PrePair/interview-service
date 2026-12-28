@@ -91,5 +91,5 @@ aws:
 
 ### 스케줄러 주기 ###
 scheduler:
-  video-report-delay: 5s
+  video-report-delay: 1s
   outbox-delay: 1s

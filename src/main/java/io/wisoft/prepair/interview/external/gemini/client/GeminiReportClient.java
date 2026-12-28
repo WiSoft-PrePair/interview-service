@@ -7,6 +7,7 @@ import io.wisoft.prepair.interview.external.gemini.dto.GeneratedReport;
 import io.wisoft.prepair.interview.external.gemini.dto.ReportInput;
 import io.wisoft.prepair.interview.external.gemini.prompt.ReportPrompt;
 import io.wisoft.prepair.interview.external.gemini.support.ReportParser;
+import io.wisoft.prepair.interview.video.entity.vo.PreparedVideo;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
@@ -34,30 +35,46 @@ public class GeminiReportClient {
             resourceName = "video.report.evaluation"
     )
     public GeneratedReport generate(List<ReportInput> inputs) {
-        List<Part> parts = new ArrayList<>();
+        // 01. 내용 담기 | 평가할 답변과 평가 규칙
+        Content content = toContent(inputs);
+        Content systemInstruction = Content.fromParts(Part.fromText(reportPrompt.system()));
 
-        for (int i = 0; i < inputs.size(); i++) {
-            ReportInput input = inputs.get(i);
-
-            if (input.video() != null) {
-                parts.add(Part.fromUri(input.video().uri(), input.video().mimeType()));
-            }
-            parts.add(Part.fromText(reportPrompt.answer(i + 1, input)));
-        }
-
+        // 02. 응답 설정 | 제한 시간과 JSON 형식 지정
         GenerateContentConfig config = GenerateContentConfig.builder()
                 .httpOptions(HttpOptions.builder()
                         .timeout(Math.toIntExact(reportTimeout.toMillis()))
                         .build())
-                .systemInstruction(Content.fromParts(Part.fromText(reportPrompt.system())))
+                .systemInstruction(systemInstruction)
                 .responseMimeType("application/json")
                 .responseJsonSchema(reportPrompt.schema())
                 .build();
 
+        // 03. 리포트 요청 | 답변 전체를 한 번에 평가
         GenerateContentResponse response = videoClient.models.generateContent(
-                model, Content.fromParts(parts.toArray(Part[]::new)), config
+                model,
+                content,
+                config
         );
 
         return reportParser.parse(response.text());
+    }
+
+    private Content toContent(List<ReportInput> inputs) {
+        List<Part> parts = new ArrayList<>();
+
+        for (int i = 0; i < inputs.size(); i++) {
+            ReportInput input = inputs.get(i);
+            PreparedVideo video = input.video();
+
+            if (video != null) {
+                parts.add(Part.fromUri(video.uri(), video.mimeType()));
+            }
+
+            parts.add(Part.fromText(
+                    reportPrompt.answer(i + 1, input))
+            );
+        }
+
+        return Content.fromParts(parts.toArray(Part[]::new));
     }
 }

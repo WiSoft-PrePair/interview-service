@@ -56,6 +56,7 @@ public class VideoReader {
      * 1. countSessionsByDate : 회원이 해당 날짜에 배정받은 세션 수 조회
      * 2. getSessions : 회원의 면접 이력 조회
      * 3. validateActiveSession : 세션 소유권과 진행 상태 검증
+     * 4. getExpiredSessions : 기준 시각 전에 시작해 아직 진행 중인 세션 조회
      */
     public int countSessionsByDate(UUID memberId, LocalDate date) {
         return sessionRepository.countByDate(memberId, date);
@@ -71,6 +72,10 @@ public class VideoReader {
         if (session.getSessionStatus() != VideoSessionStatus.IN_PROGRESS) {
             throw new BusinessException(ErrorCode.VIDEO_SESSION_CLOSED);
         }
+    }
+
+    public List<VideoSession> getExpiredSessions(Instant cutoff) {
+        return sessionRepository.findExpiredSessions(cutoff);
     }
 
     /** 답변

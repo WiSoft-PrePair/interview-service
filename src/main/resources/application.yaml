@@ -93,3 +93,4 @@ aws:
 scheduler:
   video-report-delay: 1s
   outbox-delay: 1s
+  session-expire-delay: 1m

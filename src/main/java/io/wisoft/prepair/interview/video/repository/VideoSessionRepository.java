@@ -109,4 +109,14 @@ public interface VideoSessionRepository extends JpaRepository<VideoSession, UUID
     Optional<VideoSession> findOwnedForUpdate(
             @Param("memberId") UUID memberId,
             @Param("sessionId") UUID sessionId);
+
+    // 만료 대상 | 기준 시각 전에 시작했지만 아직 진행 중(IN_PROGRESS)인 세션, 오래된 순
+    @Query("""
+            SELECT s
+            FROM VideoSession s
+            WHERE s.sessionStatus = io.wisoft.prepair.interview.video.entity.enums.VideoSessionStatus.IN_PROGRESS
+                AND s.createdAt < :cutoff
+            ORDER BY s.createdAt
+            """)
+    List<VideoSession> findExpiredSessions(@Param("cutoff") Instant cutoff);
 }

@@ -188,5 +188,4 @@ public class VideoWriter {
         return sessionRepository.findOwnedForUpdate(memberId, sessionId)
                 .orElseThrow(() -> new BusinessException(ErrorCode.VIDEO_SESSION_NOT_FOUND));
     }
-
 }

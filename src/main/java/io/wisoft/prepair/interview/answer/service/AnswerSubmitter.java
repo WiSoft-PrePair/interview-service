@@ -4,7 +4,7 @@ import io.wisoft.prepair.interview.answer.dto.response.AnswerDetail;
 import io.wisoft.prepair.interview.answer.dto.response.FeedbackEvent;
 import io.wisoft.prepair.interview.answer.entity.Answer;
 import io.wisoft.prepair.interview.answer.entity.Feedback;
-import io.wisoft.prepair.interview.external.openai.client.OpenAiFeedbackClient;
+import io.wisoft.prepair.interview.external.openai.client.OpenAiTextFeedbackClient;
 import io.wisoft.prepair.interview.external.openai.support.FeedbackConverter;
 import io.wisoft.prepair.interview.question.entity.Question;
 import io.wisoft.prepair.interview.question.service.QuestionReader;
@@ -20,7 +20,7 @@ import java.util.UUID;
 @RequiredArgsConstructor
 public class AnswerSubmitter {
 
-    private final OpenAiFeedbackClient feedbackClient;
+    private final OpenAiTextFeedbackClient feedbackClient;
     private final FeedbackConverter feedbackConverter;
 
     private final QuestionReader questionReader;

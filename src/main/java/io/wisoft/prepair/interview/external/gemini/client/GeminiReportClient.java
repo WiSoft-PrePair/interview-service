@@ -5,7 +5,7 @@ import com.google.genai.types.*;
 import datadog.trace.api.Trace;
 import io.wisoft.prepair.interview.external.gemini.dto.GeneratedReport;
 import io.wisoft.prepair.interview.external.gemini.dto.ReportInput;
-import io.wisoft.prepair.interview.external.gemini.prompt.ReportPrompt;
+import io.wisoft.prepair.interview.external.gemini.prompt.VideoSessionReportPrompt;
 import io.wisoft.prepair.interview.external.gemini.support.ReportParser;
 import io.wisoft.prepair.interview.video.entity.vo.PreparedVideo;
 import lombok.RequiredArgsConstructor;
@@ -21,7 +21,7 @@ import java.util.List;
 public class GeminiReportClient {
 
     private final Client videoClient;
-    private final ReportPrompt reportPrompt;
+    private final VideoSessionReportPrompt videoSessionReportPrompt;
     private final ReportParser reportParser;
 
     @Value("${external.gemini.video.model}")
@@ -37,7 +37,7 @@ public class GeminiReportClient {
     public GeneratedReport generate(List<ReportInput> inputs) {
         // 01. 내용 담기 | 평가할 답변과 평가 규칙
         Content content = toContent(inputs);
-        Content systemInstruction = Content.fromParts(Part.fromText(reportPrompt.system()));
+        Content systemInstruction = Content.fromParts(Part.fromText(videoSessionReportPrompt.system()));
 
         // 02. 응답 설정 | 제한 시간과 JSON 형식 지정
         GenerateContentConfig config = GenerateContentConfig.builder()
@@ -46,7 +46,7 @@ public class GeminiReportClient {
                         .build())
                 .systemInstruction(systemInstruction)
                 .responseMimeType("application/json")
-                .responseJsonSchema(reportPrompt.schema())
+                .responseJsonSchema(videoSessionReportPrompt.schema())
                 .build();
 
         // 03. 리포트 요청 | 답변 전체를 한 번에 평가
@@ -71,7 +71,7 @@ public class GeminiReportClient {
             }
 
             parts.add(Part.fromText(
-                    reportPrompt.answer(i + 1, input))
+                    videoSessionReportPrompt.answer(i + 1, input))
             );
         }
 

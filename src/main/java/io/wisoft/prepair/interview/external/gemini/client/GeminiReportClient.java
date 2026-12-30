@@ -62,8 +62,7 @@ public class GeminiReportClient {
     private Content toContent(List<ReportInput> inputs) {
         List<Part> parts = new ArrayList<>();
 
-        for (int i = 0; i < inputs.size(); i++) {
-            ReportInput input = inputs.get(i);
+        for (ReportInput input : inputs) {
             PreparedVideo video = input.video();
 
             if (video != null) {
@@ -71,7 +70,7 @@ public class GeminiReportClient {
             }
 
             parts.add(Part.fromText(
-                    videoSessionReportPrompt.answer(i + 1, input))
+                    videoSessionReportPrompt.answer(input))
             );
         }
 

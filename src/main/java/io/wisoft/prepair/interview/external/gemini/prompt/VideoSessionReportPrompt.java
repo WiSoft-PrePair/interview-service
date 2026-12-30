@@ -49,12 +49,12 @@ public class VideoSessionReportPrompt {
                 """ + commonPrompt.score();
     }
 
-    public String answer(int number, ReportInput input) {
+    public String answer(ReportInput input) {
         String prompt = """
                 [답변 %d]
                 질문: %s
                 스크립트: %s
-                """.formatted(number, input.question(), input.transcript());
+                """.formatted(input.seq(), input.question(), input.transcript());
 
         if (input.video() == null) {
             return prompt + "영상: 없음. 스크립트로 내용만 평가하고 시선에서는 빼세요.\n";

@@ -101,6 +101,7 @@ public class SessionReporter {
 
         return answers.stream()
                 .map(answer -> new ReportInput(
+                        answer.getSeq(),
                         questionBySeq.get(answer.getSeq()),
                         answer.getReview().transcript(),
                         answer.getVideo()

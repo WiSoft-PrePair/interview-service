@@ -40,6 +40,12 @@ public class QuestionPoolReader {
         return questions;
     }
 
+    public void checkDuplicate(Job job, String question) {
+        if (poolRepository.existsByJobAndQuestion(job, question)) {
+            throw new BusinessException(ErrorCode.POOL_QUESTION_DUPLICATED);
+        }
+    }
+
     public Page<PoolQuestion> getQuestions(Job job, QuestionTag tag, PoolQuestionStatus status, String keyword, Pageable pageable) {
         return poolRepository.findQuestions(job, tag, status, keyword, pageable);
     }

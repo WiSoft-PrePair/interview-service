@@ -4,6 +4,7 @@ import io.wisoft.prepair.interview.common.exception.BusinessException;
 import io.wisoft.prepair.interview.common.exception.ErrorCode;
 import io.wisoft.prepair.interview.common.response.PageResponse;
 import io.wisoft.prepair.interview.common.support.KeywordNormalizer;
+import io.wisoft.prepair.interview.external.openai.client.OpenAiEmbeddingClient;
 import io.wisoft.prepair.interview.question.dto.TagCount;
 import io.wisoft.prepair.interview.question.dto.request.AdminQuestionPageRequest;
 import io.wisoft.prepair.interview.question.dto.response.PoolQuestionPreview;
@@ -18,6 +19,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
@@ -30,7 +32,9 @@ import java.util.UUID;
 public class AdminQuestionService {
 
     private final QuestionPoolReader poolReader;
+    private final QuestionPoolWriter poolWriter;
     private final QuestionPoolGenerator poolGenerator;
+    private final OpenAiEmbeddingClient embeddingClient;
 
     public void generate(Set<Job> jobs, Set<QuestionTag> tags, int countPerTag) {
         try {
@@ -38,6 +42,13 @@ public class AdminQuestionService {
         } catch (TaskRejectedException e) {
             throw new BusinessException(ErrorCode.QUESTION_POOL_GENERATING, e);
         }
+    }
+
+    @Transactional(propagation = Propagation.NOT_SUPPORTED)
+    public void create(Job job, QuestionTag tag, String question) {
+        poolReader.checkDuplicate(job, question);
+        float[] embedding = embeddingClient.embed(List.of(question)).getFirst();
+        poolWriter.saveManual(job, tag, question, embedding);
     }
 
     public PageResponse<PoolQuestionPreview> getQuestions(AdminQuestionPageRequest request) {

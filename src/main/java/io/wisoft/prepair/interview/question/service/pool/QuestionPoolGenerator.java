@@ -77,7 +77,7 @@ public class QuestionPoolGenerator {
         Set<Integer> duplicateIndexes = compareQuestions(comparisons);
 
         // 05. 저장 | 중복을 뺀 나머지만
-        poolWriter.saveUnique(job, tag, questions, embeddings, duplicateIndexes);
+        poolWriter.saveGenerated(job, tag, questions, embeddings, duplicateIndexes);
     }
 
     private List<float[]> embedQuestions(List<GeneratedQuestion> questions) {

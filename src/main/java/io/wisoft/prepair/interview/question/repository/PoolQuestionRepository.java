@@ -17,6 +17,9 @@ import java.util.UUID;
 
 public interface PoolQuestionRepository extends JpaRepository<PoolQuestion, UUID> {
 
+    // 똑같은 질문 확인 | 같은 직무에 문장이 같은 질문이 있는지
+    boolean existsByJobAndQuestion(Job job, String question);
+
     // 비슷한 질문 조회 | 같은 직무·분류, 유사도 기준 이상, 가까운 순
     @Query("""
             SELECT p

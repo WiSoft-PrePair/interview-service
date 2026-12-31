@@ -3,6 +3,7 @@ package io.wisoft.prepair.interview.question.controller;
 import io.wisoft.prepair.interview.common.response.ApiResponse;
 import io.wisoft.prepair.interview.common.response.PageResponse;
 import io.wisoft.prepair.interview.question.dto.request.AdminQuestionPageRequest;
+import io.wisoft.prepair.interview.question.dto.request.PoolQuestionCreateRequest;
 import io.wisoft.prepair.interview.question.dto.request.PoolQuestionGenerateRequest;
 import io.wisoft.prepair.interview.question.dto.request.PoolQuestionStatusChangeRequest;
 import io.wisoft.prepair.interview.question.dto.response.PoolQuestionPreview;
@@ -28,6 +29,15 @@ public class AdminQuestionController {
         adminQuestionService.generate(request.jobs(), request.tags(), request.countPerTag());
         ApiResponse<Void> response = ApiResponse.of(null, "질문 풀 생성을 시작했습니다.");
         return ResponseEntity.status(HttpStatus.ACCEPTED).body(response);
+    }
+
+    @PostMapping("/question-pool/questions")
+    public ResponseEntity<ApiResponse<Void>> create(
+            @Valid @RequestBody PoolQuestionCreateRequest request
+    ) {
+        adminQuestionService.create(request.job(), request.tag(), request.question());
+        ApiResponse<Void> response = ApiResponse.of(null, "질문을 추가했습니다.");
+        return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 
     @GetMapping("/question-pool")

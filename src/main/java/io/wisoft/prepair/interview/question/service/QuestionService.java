@@ -1,6 +1,7 @@
 package io.wisoft.prepair.interview.question.service;
 
 import io.wisoft.prepair.interview.common.response.CursorResponse;
+import io.wisoft.prepair.interview.common.support.KeywordNormalizer;
 import io.wisoft.prepair.interview.question.dto.TagCount;
 import io.wisoft.prepair.interview.question.dto.request.QuestionCursorRequest;
 import io.wisoft.prepair.interview.question.dto.response.QuestionDetail;
@@ -19,7 +20,6 @@ import java.time.Instant;
 import java.time.LocalDate;
 import java.util.EnumMap;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
 
@@ -34,7 +34,7 @@ public class QuestionService {
         Slice<Question> questions = questionReader.getQuestions(
                 memberId,
                 request.tag(),
-                normalize(request.keyword()),
+                KeywordNormalizer.normalize(request.keyword()),
                 request.cursor(),
                 PageRequest.of(0, request.size())
         );
@@ -53,19 +53,6 @@ public class QuestionService {
     public QuestionDetail getQuestion(UUID questionId, UUID memberId) {
         Question question = questionReader.getQuestion(questionId, memberId);
         return QuestionDetail.from(question);
-    }
-
-    // 검색어 정리 | 소문자·공백 제거로 쿼리 비교 방식과 맞추고, LIKE 특수문자(\ % _)는 글자 그대로 찾게 이스케이프
-    private String normalize(String keyword) {
-        if (keyword == null || keyword.isBlank()) {
-            return null;
-        }
-
-        return keyword.toLowerCase(Locale.ROOT)
-                .replaceAll("\\s+", "")
-                .replace("\\", "\\\\")
-                .replace("%", "\\%")
-                .replace("_", "\\_");
     }
 
     public TagCountResponse getTagCounts(UUID memberId) {

@@ -3,7 +3,10 @@ package io.wisoft.prepair.interview.question.controller;
 import io.wisoft.prepair.interview.common.exception.BusinessException;
 import io.wisoft.prepair.interview.common.exception.ErrorCode;
 import io.wisoft.prepair.interview.common.response.ApiResponse;
+import io.wisoft.prepair.interview.common.response.PageResponse;
+import io.wisoft.prepair.interview.question.dto.request.AdminQuestionPageRequest;
 import io.wisoft.prepair.interview.question.dto.request.PoolQuestionStatusChangeRequest;
+import io.wisoft.prepair.interview.question.dto.response.PoolQuestionPreview;
 import io.wisoft.prepair.interview.question.entity.enums.Job;
 import io.wisoft.prepair.interview.question.service.pool.QuestionPoolGenerator;
 import io.wisoft.prepair.interview.question.service.pool.AdminQuestionService;
@@ -36,6 +39,15 @@ public class AdminQuestionController {
         }
         ApiResponse<Void> response = ApiResponse.of(null, "질문 풀 생성을 시작했습니다.");
         return ResponseEntity.status(HttpStatus.ACCEPTED).body(response);
+    }
+
+    @GetMapping("/question-pool")
+    public ResponseEntity<ApiResponse<PageResponse<PoolQuestionPreview>>> getQuestions(
+            @Valid @ModelAttribute AdminQuestionPageRequest request
+    ) {
+        PageResponse<PoolQuestionPreview> data = adminQuestionService.getQuestions(request);
+        ApiResponse<PageResponse<PoolQuestionPreview>> response = ApiResponse.of(data, "질문 목록을 조회했습니다.");
+        return ResponseEntity.ok(response);
     }
 
     @PatchMapping("/question-pool/status")

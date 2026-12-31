@@ -2,7 +2,10 @@ package io.wisoft.prepair.interview.question.repository;
 
 import io.wisoft.prepair.interview.question.entity.PoolQuestion;
 import io.wisoft.prepair.interview.question.entity.enums.Job;
+import io.wisoft.prepair.interview.question.entity.enums.PoolQuestionStatus;
 import io.wisoft.prepair.interview.question.entity.enums.QuestionTag;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -47,4 +50,20 @@ public interface PoolQuestionRepository extends JpaRepository<PoolQuestion, UUID
     Optional<PoolQuestion> pickUnassigned(@Param("job") Job job,
                                           @Param("tag") QuestionTag tag,
                                           @Param("memberId") UUID memberId);
+
+    // 질문 목록 | 직무·분류·상태·검색어 선택, 정렬과 페이지는 Pageable
+    @Query("""
+            SELECT p
+            FROM PoolQuestion p
+            WHERE p.job = COALESCE(:job, p.job)
+                AND p.questionTag = COALESCE(:tag, p.questionTag)
+                AND p.status = COALESCE(:status, p.status)
+                AND LOWER(REPLACE(p.question, ' ', '')) LIKE CONCAT('%', COALESCE(:keyword, ''), '%') ESCAPE '\\'
+            """)
+    
+    Page<PoolQuestion> findQuestions(@Param("job") Job job,
+                                     @Param("tag") QuestionTag tag,
+                                     @Param("status") PoolQuestionStatus status,
+                                     @Param("keyword") String keyword,
+                                     Pageable pageable);
 }

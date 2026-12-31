@@ -4,9 +4,12 @@ import io.wisoft.prepair.interview.common.exception.BusinessException;
 import io.wisoft.prepair.interview.common.exception.ErrorCode;
 import io.wisoft.prepair.interview.question.entity.PoolQuestion;
 import io.wisoft.prepair.interview.question.entity.enums.Job;
+import io.wisoft.prepair.interview.question.entity.enums.PoolQuestionStatus;
 import io.wisoft.prepair.interview.question.entity.enums.QuestionTag;
 import io.wisoft.prepair.interview.question.repository.PoolQuestionRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Component;
 
 import java.util.*;
@@ -34,6 +37,10 @@ public class QuestionPoolReader {
         }
 
         return questions;
+    }
+
+    public Page<PoolQuestion> getQuestions(Job job, QuestionTag tag, PoolQuestionStatus status, String keyword, Pageable pageable) {
+        return poolRepository.findQuestions(job, tag, status, keyword, pageable);
     }
 }
 

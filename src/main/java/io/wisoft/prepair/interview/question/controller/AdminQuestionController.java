@@ -7,6 +7,7 @@ import io.wisoft.prepair.interview.common.response.PageResponse;
 import io.wisoft.prepair.interview.question.dto.request.AdminQuestionPageRequest;
 import io.wisoft.prepair.interview.question.dto.request.PoolQuestionStatusChangeRequest;
 import io.wisoft.prepair.interview.question.dto.response.PoolQuestionPreview;
+import io.wisoft.prepair.interview.question.dto.response.TagCountResponse;
 import io.wisoft.prepair.interview.question.entity.enums.Job;
 import io.wisoft.prepair.interview.question.service.pool.QuestionPoolGenerator;
 import io.wisoft.prepair.interview.question.service.pool.AdminQuestionService;
@@ -56,6 +57,15 @@ public class AdminQuestionController {
     ) {
         adminQuestionService.changeStatus(request.ids(), request.status());
         ApiResponse<Void> response = ApiResponse.of(null, "질문 상태를 변경했습니다.");
+        return ResponseEntity.ok(response);
+    }
+
+    @GetMapping("/question-pool/tag-counts")
+    public ResponseEntity<ApiResponse<TagCountResponse>> getTagCounts(
+            @Valid @ModelAttribute AdminQuestionPageRequest request
+    ) {
+        TagCountResponse data = adminQuestionService.getTagCounts(request);
+        ApiResponse<TagCountResponse> response = ApiResponse.of(data, "분류별 질문 수를 조회했습니다.");
         return ResponseEntity.ok(response);
     }
 }

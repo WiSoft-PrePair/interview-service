@@ -1,5 +1,6 @@
 package io.wisoft.prepair.interview.question.repository;
 
+import io.wisoft.prepair.interview.question.dto.TagCount;
 import io.wisoft.prepair.interview.question.entity.PoolQuestion;
 import io.wisoft.prepair.interview.question.entity.enums.Job;
 import io.wisoft.prepair.interview.question.entity.enums.PoolQuestionStatus;
@@ -60,10 +61,23 @@ public interface PoolQuestionRepository extends JpaRepository<PoolQuestion, UUID
                 AND p.status = COALESCE(:status, p.status)
                 AND LOWER(REPLACE(p.question, ' ', '')) LIKE CONCAT('%', COALESCE(:keyword, ''), '%') ESCAPE '\\'
             """)
-    
+
     Page<PoolQuestion> findQuestions(@Param("job") Job job,
                                      @Param("tag") QuestionTag tag,
                                      @Param("status") PoolQuestionStatus status,
                                      @Param("keyword") String keyword,
                                      Pageable pageable);
+
+    // 분류별 개수 | 직무·상태·검색어 선택, 분류마다 집계
+    @Query("""
+            SELECT new io.wisoft.prepair.interview.question.dto.TagCount(p.questionTag, COUNT(p))
+            FROM PoolQuestion p
+            WHERE p.job = COALESCE(:job, p.job)
+                AND p.status = COALESCE(:status, p.status)
+                AND LOWER(REPLACE(p.question, ' ', '')) LIKE CONCAT('%', COALESCE(:keyword, ''), '%') ESCAPE '\\'
+            GROUP BY p.questionTag
+            """)
+    List<TagCount> countByTag(@Param("job") Job job,
+                              @Param("status") PoolQuestionStatus status,
+                              @Param("keyword") String keyword);
 }

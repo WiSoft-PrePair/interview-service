@@ -2,8 +2,10 @@ package io.wisoft.prepair.interview.question.service.pool;
 
 import io.wisoft.prepair.interview.common.response.PageResponse;
 import io.wisoft.prepair.interview.common.support.KeywordNormalizer;
+import io.wisoft.prepair.interview.question.dto.TagCount;
 import io.wisoft.prepair.interview.question.dto.request.AdminQuestionPageRequest;
 import io.wisoft.prepair.interview.question.dto.response.PoolQuestionPreview;
+import io.wisoft.prepair.interview.question.dto.response.TagCountResponse;
 import io.wisoft.prepair.interview.question.entity.PoolQuestion;
 import io.wisoft.prepair.interview.question.entity.enums.PoolQuestionStatus;
 import lombok.RequiredArgsConstructor;
@@ -49,5 +51,15 @@ public class AdminQuestionService {
     public void changeStatus(List<UUID> ids, PoolQuestionStatus status) {
         List<PoolQuestion> questions = poolReader.getQuestions(ids);
         questions.forEach(question -> question.changeStatus(status));
+    }
+
+    public TagCountResponse getTagCounts(AdminQuestionPageRequest request) {
+        List<TagCount> tagCounts = poolReader.countByTag(
+                request.job(),
+                request.status(),
+                KeywordNormalizer.normalize(request.keyword())
+        );
+
+        return TagCountResponse.from(tagCounts);
     }
 }

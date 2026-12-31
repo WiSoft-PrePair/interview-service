@@ -42,7 +42,7 @@ public class Question extends BaseTimeEntity {
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "question_pool_id", nullable = false)
-    private QuestionPool questionPool;
+    private PoolQuestion poolQuestion;
 
     @Column(nullable = false, columnDefinition = "TEXT")
     private String question;
@@ -61,11 +61,11 @@ public class Question extends BaseTimeEntity {
     @Column(name = "assigned_date", nullable = false)
     private LocalDate assignedDate;
 
-    public Question(UUID memberId, QuestionPool questionPool, LocalDate assignedDate, int dailySeq) {
+    public Question(UUID memberId, PoolQuestion poolQuestion, LocalDate assignedDate, int dailySeq) {
         this.memberId = memberId;
-        this.questionPool = questionPool;
-        this.question = questionPool.getQuestion();
-        this.questionTag = questionPool.getQuestionTag();
+        this.poolQuestion = poolQuestion;
+        this.question = poolQuestion.getQuestion();
+        this.questionTag = poolQuestion.getQuestionTag();
         this.assignedDate = assignedDate;
         this.dailySeq = dailySeq;
     }

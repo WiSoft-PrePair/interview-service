@@ -1,11 +1,11 @@
-package io.wisoft.prepair.interview.question.service;
+package io.wisoft.prepair.interview.question.service.pool;
 
 import io.wisoft.prepair.interview.external.openai.client.OpenAiEmbeddingClient;
 import io.wisoft.prepair.interview.external.openai.client.OpenAiQuestionClient;
 import io.wisoft.prepair.interview.external.openai.dto.GeneratedQuestion;
 import io.wisoft.prepair.interview.external.openai.dto.ComparisonQuestion;
 import io.wisoft.prepair.interview.question.entity.enums.Job;
-import io.wisoft.prepair.interview.question.entity.QuestionPool;
+import io.wisoft.prepair.interview.question.entity.PoolQuestion;
 import io.wisoft.prepair.interview.question.entity.enums.QuestionTag;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -97,7 +97,7 @@ public class QuestionPoolGenerator {
         List<ComparisonQuestion> comparisons = new ArrayList<>();
 
         for (int i = 0; i < questions.size(); i++) {
-            List<QuestionPool> similarQuestions = poolReader.findSimilar(
+            List<PoolQuestion> similarQuestions = poolReader.findSimilar(
                     job,
                     tag,
                     embeddings.get(i),
@@ -108,7 +108,7 @@ public class QuestionPoolGenerator {
             if (similarQuestions.isEmpty()) continue;
 
             List<String> similarTexts = similarQuestions.stream()
-                    .map(QuestionPool::getQuestion)
+                    .map(PoolQuestion::getQuestion)
                     .toList();
 
             comparisons.add(new ComparisonQuestion(i, questions.get(i).question(), similarTexts));

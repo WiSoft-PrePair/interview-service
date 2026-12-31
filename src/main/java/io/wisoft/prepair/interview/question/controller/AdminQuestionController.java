@@ -4,7 +4,7 @@ import io.wisoft.prepair.interview.common.exception.BusinessException;
 import io.wisoft.prepair.interview.common.exception.ErrorCode;
 import io.wisoft.prepair.interview.common.response.ApiResponse;
 import io.wisoft.prepair.interview.question.entity.enums.Job;
-import io.wisoft.prepair.interview.question.service.QuestionPoolGenerator;
+import io.wisoft.prepair.interview.question.service.pool.QuestionPoolGenerator;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import lombok.RequiredArgsConstructor;

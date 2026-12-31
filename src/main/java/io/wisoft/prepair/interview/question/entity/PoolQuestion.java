@@ -17,7 +17,7 @@ import java.util.UUID;
 @Getter
 @Table(name = "question_pool")
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
-public class QuestionPool extends BaseTimeEntity {
+public class PoolQuestion extends BaseTimeEntity {
 
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
@@ -39,7 +39,7 @@ public class QuestionPool extends BaseTimeEntity {
     @Array(length = 1536)
     private float[] embedding;
 
-    public QuestionPool(Job job, String question, QuestionTag questionTag, float[] embedding) {
+    public PoolQuestion(Job job, String question, QuestionTag questionTag, float[] embedding) {
         this.job = job;
         this.question = question;
         this.questionTag = questionTag;

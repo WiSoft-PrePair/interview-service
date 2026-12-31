@@ -1,5 +1,7 @@
 package io.wisoft.prepair.interview.question.service.pool;
 
+import io.wisoft.prepair.interview.common.exception.BusinessException;
+import io.wisoft.prepair.interview.common.exception.ErrorCode;
 import io.wisoft.prepair.interview.question.entity.PoolQuestion;
 import io.wisoft.prepair.interview.question.entity.enums.Job;
 import io.wisoft.prepair.interview.question.entity.enums.QuestionTag;
@@ -7,9 +9,7 @@ import io.wisoft.prepair.interview.question.repository.PoolQuestionRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
-import java.util.List;
-import java.util.Optional;
-import java.util.UUID;
+import java.util.*;
 
 @Component
 @RequiredArgsConstructor
@@ -23,6 +23,17 @@ public class QuestionPoolReader {
 
     public Optional<PoolQuestion> pickUnassigned(Job job, QuestionTag tag, UUID memberId) {
         return poolRepository.pickUnassigned(job, tag, memberId);
+    }
+
+    public List<PoolQuestion> getQuestions(List<UUID> ids) {
+        Set<UUID> uniqueIds = new HashSet<>(ids);
+        List<PoolQuestion> questions = poolRepository.findAllById(uniqueIds);
+
+        if (questions.size() != uniqueIds.size()) {
+            throw new BusinessException(ErrorCode.QUESTION_NOT_FOUND);
+        }
+
+        return questions;
     }
 }
 

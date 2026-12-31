@@ -2,6 +2,7 @@ package io.wisoft.prepair.interview.question.entity;
 
 import io.wisoft.prepair.interview.common.support.BaseTimeEntity;
 import io.wisoft.prepair.interview.question.entity.enums.Job;
+import io.wisoft.prepair.interview.question.entity.enums.PoolQuestionStatus;
 import io.wisoft.prepair.interview.question.entity.enums.QuestionTag;
 import jakarta.persistence.*;
 import lombok.AccessLevel;
@@ -34,6 +35,10 @@ public class PoolQuestion extends BaseTimeEntity {
     @Column(nullable = false)
     private QuestionTag questionTag;
 
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    private PoolQuestionStatus status = PoolQuestionStatus.PENDING;
+
     @Column(nullable = false)
     @JdbcTypeCode(SqlTypes.VECTOR)
     @Array(length = 1536)
@@ -44,5 +49,9 @@ public class PoolQuestion extends BaseTimeEntity {
         this.question = question;
         this.questionTag = questionTag;
         this.embedding = embedding;
+    }
+
+    public void changeStatus(PoolQuestionStatus status) {
+        this.status = status;
     }
 }

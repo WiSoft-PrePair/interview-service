@@ -29,12 +29,13 @@ public interface PoolQuestionRepository extends JpaRepository<PoolQuestion, UUID
                                    @Param("minSimilarity") double minSimilarity,
                                    @Param("candidateLimit") int candidateLimit);
 
-    // 질문 받기 | 회원이 안 받은 풀 질문 하나, 무작위
+    // 질문 받기 | 회원이 안 받은 공개 질문 하나, 무작위
     @Query("""
             SELECT p
             FROM PoolQuestion p
             WHERE p.job = :job
                 AND p.questionTag = :tag
+                AND p.status = io.wisoft.prepair.interview.question.entity.enums.PoolQuestionStatus.PUBLIC
                 AND NOT EXISTS (
                     SELECT 1
                     FROM Question q

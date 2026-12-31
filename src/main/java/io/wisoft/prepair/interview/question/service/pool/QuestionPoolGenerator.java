@@ -31,27 +31,22 @@ public class QuestionPoolGenerator {
     private final QuestionPoolWriter poolWriter;
 
     @Async("questionPoolExecutor")
-    public void execute(Job job, int countPerTag) {
+    public void execute(Set<Job> jobs, Set<QuestionTag> tags, int countPerTag) {
         long startedAt = System.nanoTime();
-
-        // 직무 선택 | job이 없으면 전체 직무
-        List<Job> jobs = job == null
-                ? List.of(Job.values())
-                : List.of(job);
 
         int succeeded = 0;
         int failed = 0;
 
-        for (Job target : jobs) {
-            for (QuestionTag tag : QuestionTag.values()) {
+        for (Job job : jobs) {
+            for (QuestionTag tag : tags) {
                 try {
-                    generate(target, tag, countPerTag);
+                    generate(job, tag, countPerTag);
                     succeeded++;
                 } catch (Exception e) {
                     failed++;
                     log.atError()
                             .setCause(e)
-                            .addKeyValue("job", target)
+                            .addKeyValue("job", job)
                             .addKeyValue("tag", tag)
                             .log("[질문 풀] 생성 실패 | 해당 항목 제외");
                 }

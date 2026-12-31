@@ -1,5 +1,7 @@
 package io.wisoft.prepair.interview.question.service.pool;
 
+import io.wisoft.prepair.interview.common.exception.BusinessException;
+import io.wisoft.prepair.interview.common.exception.ErrorCode;
 import io.wisoft.prepair.interview.common.response.PageResponse;
 import io.wisoft.prepair.interview.common.support.KeywordNormalizer;
 import io.wisoft.prepair.interview.question.dto.TagCount;
@@ -7,8 +9,11 @@ import io.wisoft.prepair.interview.question.dto.request.AdminQuestionPageRequest
 import io.wisoft.prepair.interview.question.dto.response.PoolQuestionPreview;
 import io.wisoft.prepair.interview.question.dto.response.TagCountResponse;
 import io.wisoft.prepair.interview.question.entity.PoolQuestion;
+import io.wisoft.prepair.interview.question.entity.enums.Job;
 import io.wisoft.prepair.interview.question.entity.enums.PoolQuestionStatus;
+import io.wisoft.prepair.interview.question.entity.enums.QuestionTag;
 import lombok.RequiredArgsConstructor;
+import org.springframework.core.task.TaskRejectedException;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
@@ -16,6 +21,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
 
 @Service
@@ -24,6 +30,15 @@ import java.util.UUID;
 public class AdminQuestionService {
 
     private final QuestionPoolReader poolReader;
+    private final QuestionPoolGenerator poolGenerator;
+
+    public void generate(Set<Job> jobs, Set<QuestionTag> tags, int countPerTag) {
+        try {
+            poolGenerator.execute(jobs, tags, countPerTag);
+        } catch (TaskRejectedException e) {
+            throw new BusinessException(ErrorCode.QUESTION_POOL_GENERATING, e);
+        }
+    }
 
     public PageResponse<PoolQuestionPreview> getQuestions(AdminQuestionPageRequest request) {
         PageRequest pageRequest = PageRequest.of(

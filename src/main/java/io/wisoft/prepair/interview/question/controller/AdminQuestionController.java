@@ -1,21 +1,15 @@
 package io.wisoft.prepair.interview.question.controller;
 
-import io.wisoft.prepair.interview.common.exception.BusinessException;
-import io.wisoft.prepair.interview.common.exception.ErrorCode;
 import io.wisoft.prepair.interview.common.response.ApiResponse;
 import io.wisoft.prepair.interview.common.response.PageResponse;
 import io.wisoft.prepair.interview.question.dto.request.AdminQuestionPageRequest;
+import io.wisoft.prepair.interview.question.dto.request.PoolQuestionGenerateRequest;
 import io.wisoft.prepair.interview.question.dto.request.PoolQuestionStatusChangeRequest;
 import io.wisoft.prepair.interview.question.dto.response.PoolQuestionPreview;
 import io.wisoft.prepair.interview.question.dto.response.TagCountResponse;
-import io.wisoft.prepair.interview.question.entity.enums.Job;
-import io.wisoft.prepair.interview.question.service.pool.QuestionPoolGenerator;
 import io.wisoft.prepair.interview.question.service.pool.AdminQuestionService;
 import jakarta.validation.Valid;
-import jakarta.validation.constraints.Max;
-import jakarta.validation.constraints.Min;
 import lombok.RequiredArgsConstructor;
-import org.springframework.core.task.TaskRejectedException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -25,19 +19,13 @@ import org.springframework.web.bind.annotation.*;
 @RequestMapping("/api/interviews/admin")
 public class AdminQuestionController {
 
-    private final QuestionPoolGenerator poolGenerator;
     private final AdminQuestionService adminQuestionService;
 
     @PostMapping("/question-pool")
     public ResponseEntity<ApiResponse<Void>> generate(
-            @RequestParam(required = false) Job job,
-            @RequestParam @Min(1) @Max(50) int count
+            @Valid @RequestBody PoolQuestionGenerateRequest request
     ) {
-        try {
-            poolGenerator.execute(job, count);
-        } catch (TaskRejectedException e) {
-            throw new BusinessException(ErrorCode.QUESTION_POOL_GENERATING, e);
-        }
+        adminQuestionService.generate(request.jobs(), request.tags(), request.countPerTag());
         ApiResponse<Void> response = ApiResponse.of(null, "질문 풀 생성을 시작했습니다.");
         return ResponseEntity.status(HttpStatus.ACCEPTED).body(response);
     }

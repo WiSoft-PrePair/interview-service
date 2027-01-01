@@ -6,5 +6,6 @@ public enum CallType {
     FILLER,
     QUESTION,
     COMPARE,
-    EMBEDDING
+    EMBEDDING,
+    REPORT
 }

@@ -52,6 +52,7 @@ spring:
           filler: 10s
           question: 60s
           compare: 20s
+          report: 20s
 
 ### 외부 서비스 (Member·Gemini) ###
 external:
@@ -70,7 +71,7 @@ external:
       model: gemini-3.5-flash-lite
       upload-timeout: 10s
       status-timeout: 5s
-      report-timeout: 30s
+      gaze-timeout: 15s
       poll-interval: 2s
       max-wait: 60s
 

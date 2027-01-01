@@ -1,13 +1,15 @@
 package io.wisoft.prepair.interview.video.service.analysis;
 
 import io.awspring.cloud.sqs.annotation.SqsListener;
+import io.wisoft.prepair.interview.external.openai.client.OpenAiReportClient;
 import io.wisoft.prepair.interview.video.entity.VideoSession;
 import io.wisoft.prepair.interview.video.entity.enums.VideoReportStatus;
+import io.wisoft.prepair.interview.video.entity.vo.PreparedVideo;
 import io.wisoft.prepair.interview.video.service.VideoReader;
 import io.wisoft.prepair.interview.video.service.VideoWriter;
-import io.wisoft.prepair.interview.external.gemini.client.GeminiReportClient;
-import io.wisoft.prepair.interview.external.gemini.dto.GeneratedReport;
-import io.wisoft.prepair.interview.external.gemini.dto.ReportInput;
+import io.wisoft.prepair.interview.external.gemini.client.GeminiGazeClient;
+import io.wisoft.prepair.interview.external.openai.dto.GeneratedReport;
+import io.wisoft.prepair.interview.external.openai.dto.ReportInput;
 import io.wisoft.prepair.interview.video.dto.AggregatedAnswers;
 import io.wisoft.prepair.interview.video.entity.VideoAnswer;
 import io.wisoft.prepair.interview.video.entity.VideoQuestion;
@@ -18,7 +20,9 @@ import org.springframework.stereotype.Component;
 
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
 import java.util.stream.Collectors;
 
 @Slf4j
@@ -28,8 +32,10 @@ public class SessionReporter {
 
     private final VideoReader videoReader;
     private final VideoWriter videoWriter;
+
     private final AnswerAggregator answerAggregator;
-    private final GeminiReportClient reportClient;
+    private final OpenAiReportClient reportClient;
+    private final GeminiGazeClient gazeClient;
 
     @SqsListener("${spring.cloud.aws.sqs.report-queue}")
     public void report(String message) {
@@ -63,11 +69,14 @@ public class SessionReporter {
                 return;
             }
 
-            // 04. 입력 구성 | 답변마다 질문·스크립트·영상 주소를 하나로 묶음
-            List<ReportInput> inputs = toInputs(answers, questions);
+            // 04. 시선 분석 | 종합 평가를 기다리지 않도록 가상 스레드에서 진행
+            CompletableFuture<List<Integer>> gaze = CompletableFuture.supplyAsync(
+                    () -> analyzeGaze(sessionId, answers),
+                    Thread::startVirtualThread
+            );
 
-            // 05. 리포트 생성 | Gemini 1회 호출로 시선·점수·총평 생성
-            GeneratedReport report = reportClient.generate(inputs);
+            // 05. 종합 평가 | 질문과 스크립트만으로 점수·총평 생성
+            GeneratedReport report = reportClient.generate(toInputs(answers, questions));
 
             // 06. 지표 계산 | 답변을 한 시간축으로 이어 면접 시간·말 속도·군말 계산
             AggregatedAnswers aggregated = answerAggregator.aggregate(answers);
@@ -78,7 +87,7 @@ public class SessionReporter {
                     report.summary(),
                     aggregated.duration(),
                     aggregated.pace(),
-                    report.gaze(),
+                    gaze.join(),
                     aggregated.fillers()
             );
 
@@ -108,16 +117,36 @@ public class SessionReporter {
         }
     }
 
+    private List<Integer> analyzeGaze(UUID sessionId, List<VideoAnswer> answers) {
+        List<PreparedVideo> videos = answers.stream()
+                .map(VideoAnswer::getVideo)
+                .filter(Objects::nonNull)
+                .toList();
+
+        try {
+            return gazeClient.analyze(videos);
+        } catch (Exception e) {
+            log.atWarn()
+                    .setCause(e)
+                    .addKeyValue("sessionId", sessionId)
+                    .log("[화상 면접] 시선 분석 실패 | 해당 항목 제외");
+
+            return null;
+        }
+    }
+
     private List<ReportInput> toInputs(List<VideoAnswer> answers, List<VideoQuestion> questions) {
         Map<Integer, String> questionBySeq = questions.stream()
-                .collect(Collectors.toMap(VideoQuestion::getSeq, VideoQuestion::getQuestion));
+                .collect(Collectors.toMap(
+                        VideoQuestion::getSeq,
+                        VideoQuestion::getQuestion)
+                );
 
         return answers.stream()
                 .map(answer -> new ReportInput(
                         answer.getSeq(),
                         questionBySeq.get(answer.getSeq()),
-                        answer.getReview().transcript(),
-                        answer.getVideo()
+                        answer.getReview().transcript()
                 ))
                 .toList();
     }

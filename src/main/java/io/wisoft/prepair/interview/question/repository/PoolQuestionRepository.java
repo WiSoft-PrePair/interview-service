@@ -1,5 +1,6 @@
 package io.wisoft.prepair.interview.question.repository;
 
+import io.wisoft.prepair.interview.question.dto.PoolQuestionCount;
 import io.wisoft.prepair.interview.question.dto.TagCount;
 import io.wisoft.prepair.interview.question.entity.PoolQuestion;
 import io.wisoft.prepair.interview.question.entity.enums.Job;
@@ -83,4 +84,12 @@ public interface PoolQuestionRepository extends JpaRepository<PoolQuestion, UUID
     List<TagCount> countByTag(@Param("job") Job job,
                               @Param("status") PoolQuestionStatus status,
                               @Param("keyword") String keyword);
+
+    // 질문 현황 | 직무·분류·상태 조합마다 집계, 질문이 없는 조합은 나오지 않음
+    @Query("""
+            SELECT new io.wisoft.prepair.interview.question.dto.PoolQuestionCount(p.job, p.questionTag, p.status, COUNT(p))
+            FROM PoolQuestion p
+            GROUP BY p.job, p.questionTag, p.status
+            """)
+    List<PoolQuestionCount> countQuestions();
 }

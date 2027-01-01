@@ -5,6 +5,7 @@ import io.wisoft.prepair.interview.common.exception.ErrorCode;
 import io.wisoft.prepair.interview.common.response.PageResponse;
 import io.wisoft.prepair.interview.common.support.KeywordNormalizer;
 import io.wisoft.prepair.interview.external.openai.client.OpenAiEmbeddingClient;
+import io.wisoft.prepair.interview.question.dto.PoolQuestionCount;
 import io.wisoft.prepair.interview.question.dto.TagCount;
 import io.wisoft.prepair.interview.question.dto.request.AdminQuestionPageRequest;
 import io.wisoft.prepair.interview.question.dto.response.PoolQuestionPreview;
@@ -85,7 +86,10 @@ public class AdminQuestionService {
                 request.status(),
                 KeywordNormalizer.normalize(request.keyword())
         );
-
         return TagCountResponse.from(tagCounts);
+    }
+
+    public List<PoolQuestionCount> getQuestionCounts() {
+        return poolReader.countQuestions();
     }
 }

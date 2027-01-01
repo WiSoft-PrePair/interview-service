@@ -2,6 +2,7 @@ package io.wisoft.prepair.interview.question.controller;
 
 import io.wisoft.prepair.interview.common.response.ApiResponse;
 import io.wisoft.prepair.interview.common.response.PageResponse;
+import io.wisoft.prepair.interview.question.dto.PoolQuestionCount;
 import io.wisoft.prepair.interview.question.dto.request.AdminQuestionPageRequest;
 import io.wisoft.prepair.interview.question.dto.request.PoolQuestionCreateRequest;
 import io.wisoft.prepair.interview.question.dto.request.PoolQuestionGenerateRequest;
@@ -14,6 +15,8 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
 
 @RestController
 @RequiredArgsConstructor
@@ -64,6 +67,13 @@ public class AdminQuestionController {
     ) {
         TagCountResponse data = adminQuestionService.getTagCounts(request);
         ApiResponse<TagCountResponse> response = ApiResponse.of(data, "분류별 질문 수를 조회했습니다.");
+        return ResponseEntity.ok(response);
+    }
+
+    @GetMapping("/question-pool/counts")
+    public ResponseEntity<ApiResponse<List<PoolQuestionCount>>> getQuestionCounts() {
+        List<PoolQuestionCount> data = adminQuestionService.getQuestionCounts();
+        ApiResponse<List<PoolQuestionCount>> response = ApiResponse.of(data, "질문 현황을 조회했습니다.");
         return ResponseEntity.ok(response);
     }
 }

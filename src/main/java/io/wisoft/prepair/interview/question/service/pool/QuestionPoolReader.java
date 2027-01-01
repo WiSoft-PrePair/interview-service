@@ -2,6 +2,7 @@ package io.wisoft.prepair.interview.question.service.pool;
 
 import io.wisoft.prepair.interview.common.exception.BusinessException;
 import io.wisoft.prepair.interview.common.exception.ErrorCode;
+import io.wisoft.prepair.interview.question.dto.PoolQuestionCount;
 import io.wisoft.prepair.interview.question.dto.TagCount;
 import io.wisoft.prepair.interview.question.entity.PoolQuestion;
 import io.wisoft.prepair.interview.question.entity.enums.Job;
@@ -53,6 +54,8 @@ public class QuestionPoolReader {
     public List<TagCount> countByTag(Job job, PoolQuestionStatus status, String keyword) {
         return poolRepository.countByTag(job, status, keyword);
     }
+
+    public List<PoolQuestionCount> countQuestions() {
+        return poolRepository.countQuestions();
+    }
 }
-
-

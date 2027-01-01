@@ -6,9 +6,10 @@ import io.wisoft.prepair.interview.external.member.MemberServiceClient;
 import io.wisoft.prepair.interview.external.member.dto.MemberProfile;
 import io.wisoft.prepair.interview.question.dto.response.QuestionDetail;
 import io.wisoft.prepair.interview.question.entity.Question;
-import io.wisoft.prepair.interview.question.entity.QuestionPool;
+import io.wisoft.prepair.interview.question.entity.PoolQuestion;
 import io.wisoft.prepair.interview.question.entity.enums.Job;
 import io.wisoft.prepair.interview.question.entity.enums.QuestionTag;
+import io.wisoft.prepair.interview.question.service.pool.QuestionPoolReader;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
@@ -39,10 +40,10 @@ public class QuestionAssigner {
         Job job = getJob(memberId);
 
         // 03. 풀에서 고르기 | 직무·분류에서 아직 안 받은 질문 하나
-        QuestionPool pool = pick(job, tag, memberId);
+        PoolQuestion poolQuestion = pick(job, tag, memberId);
 
         // 04. 저장 | 오늘 순번과 함께
-        Question question = questionWriter.save(memberId, pool, today, todayCount + 1);
+        Question question = questionWriter.save(memberId, poolQuestion, today, todayCount + 1);
 
         return QuestionDetail.from(question);
     }
@@ -67,7 +68,7 @@ public class QuestionAssigner {
         return Job.valueOf(member.job());
     }
 
-    private QuestionPool pick(Job job, QuestionTag tag, UUID memberId) {
+    private PoolQuestion pick(Job job, QuestionTag tag, UUID memberId) {
         return poolReader.pickUnassigned(job, tag, memberId)
                 .orElseThrow(() -> {
                     log.atWarn()

@@ -2,6 +2,7 @@ package io.wisoft.prepair.interview.question.entity;
 
 import io.wisoft.prepair.interview.common.support.BaseTimeEntity;
 import io.wisoft.prepair.interview.question.entity.enums.Job;
+import io.wisoft.prepair.interview.question.entity.enums.PoolQuestionStatus;
 import io.wisoft.prepair.interview.question.entity.enums.QuestionTag;
 import jakarta.persistence.*;
 import lombok.AccessLevel;
@@ -17,7 +18,7 @@ import java.util.UUID;
 @Getter
 @Table(name = "question_pool")
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
-public class QuestionPool extends BaseTimeEntity {
+public class PoolQuestion extends BaseTimeEntity {
 
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
@@ -34,15 +35,23 @@ public class QuestionPool extends BaseTimeEntity {
     @Column(nullable = false)
     private QuestionTag questionTag;
 
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    private PoolQuestionStatus status = PoolQuestionStatus.PENDING;
+
     @Column(nullable = false)
     @JdbcTypeCode(SqlTypes.VECTOR)
     @Array(length = 1536)
     private float[] embedding;
 
-    public QuestionPool(Job job, String question, QuestionTag questionTag, float[] embedding) {
+    public PoolQuestion(Job job, String question, QuestionTag questionTag, float[] embedding) {
         this.job = job;
         this.question = question;
         this.questionTag = questionTag;
         this.embedding = embedding;
+    }
+
+    public void changeStatus(PoolQuestionStatus status) {
+        this.status = status;
     }
 }

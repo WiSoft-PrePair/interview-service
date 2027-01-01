@@ -50,16 +50,29 @@ public class SessionReporter {
                 return;
             }
 
-            // 03. 입력 구성 | 답변마다 질문·스크립트·영상 주소를 하나로 묶음
+            // 03. 무음 확인 | 모든 답변에 말이 없으면 평가 없이 실패 처리
+            boolean allSilent = answers.stream()
+                    .allMatch(answer -> answer.getReview().words().isEmpty());
+
+            if (allSilent) {
+                videoWriter.failReport(sessionId);
+                log.atInfo()
+                        .addKeyValue("sessionId", sessionId)
+                        .addKeyValue("answers", answers.size())
+                        .log("[화상 면접] 리포트 생성 생략 | 모든 답변이 무음");
+                return;
+            }
+
+            // 04. 입력 구성 | 답변마다 질문·스크립트·영상 주소를 하나로 묶음
             List<ReportInput> inputs = toInputs(answers, questions);
 
-            // 04. 리포트 생성 | Gemini 1회 호출로 시선·점수·총평 생성
+            // 05. 리포트 생성 | Gemini 1회 호출로 시선·점수·총평 생성
             GeneratedReport report = reportClient.generate(inputs);
 
-            // 05. 지표 계산 | 답변을 한 시간축으로 이어 면접 시간·말 속도·군말 계산
+            // 06. 지표 계산 | 답변을 한 시간축으로 이어 면접 시간·말 속도·군말 계산
             AggregatedAnswers aggregated = answerAggregator.aggregate(answers);
 
-            // 06. 결과 저장 | 리포트·지표를 세션에 저장하고 GENERATING → DONE 처리
+            // 07. 결과 저장 | 리포트·지표를 세션에 저장하고 GENERATING → DONE 처리
             SessionReport sessionReport = new SessionReport(
                     report.score(),
                     report.summary(),
